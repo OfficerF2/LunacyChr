@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <link rel="icon" href="data:,">
+  <title>LunacyChr</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="history.js" defer></script>
+  <script src="finder.js" defer></script>
+  <link rel="stylesheet" href="history.css">
+  <script src="subscription.js" defer></script>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="desk.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M14 3l7 7-2 2-1.5-.5-4 4L13 19l-8-8 3.5-.5 4-4L12 5zM9 15l-6 6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5M3.3 10a9 9 0 1 1 1.1 6.8M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.1c0 4.7 3.6 8 7.5 10 3.9-2 7.5-5.3 7.5-10V6L12 3Z"/><path d="m8.6 11.6 2.3 2.3 4.6-4.8"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M16 17.5A8 8 0 0 1 7 6.6a8.6 8.6 0 1 0 13 9.7c-1.2.8-2.5 1.2-4 1.2Z" fill="currentColor" stroke="none"/><path d="M16 2.8 17.1 6l3.2 1.1-3.2 1.1L16 11.4l-1.1-3.2-3.2-1.1L15 6z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19 11a7 7 0 1 0-1.6 6.2M19 5v6h-6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.3 11 8.7-7.5 8.7 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.7"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5M12 14.5v2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c4 4 4 12 0 16-4-4-4-12 0-16Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 2.9 1.1-6.2L3 9.5l6.3-.9Z"/></symbol>
+    <symbol id="i-bookmarks" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5.2 19a6.8 6.8 0 0 1 13.6 0"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></symbol>
+    <symbol id="i-sleep" viewBox="0 0 24 24"><path d="M20 15.5A8.4 8.4 0 0 1 8.5 4a8.4 8.4 0 1 0 11.5 11.5Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 19c-3-2-5-2-9-1V5c4-1 6-1 9 1 3-2 5-2 9-1v13c-4-1-6-1-9 1Zm0 0V6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m4 16 6-5 4 4 2-2 4 4"/><circle cx="15.5" cy="9" r="1"/></symbol>
+    <symbol id="i-google" viewBox="0 0 48 48"><path fill="#4285F4" stroke="none" d="M43 24.5c0-1.3-.1-2.6-.4-3.8H24v7.5h10.7a9.1 9.1 0 0 1-4 6v5h6.4c3.7-3.4 5.9-8.5 5.9-14.7Z"/><path fill="#34A853" stroke="none" d="M24 44c5.4 0 9.9-1.8 13.2-4.8l-6.4-5c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H6.2v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" stroke="none" d="M12.8 27.9a12 12 0 0 1 0-7.8v-5.2H6.2a20 20 0 0 0 0 18.2l6.6-5.2Z"/><path fill="#EA4335" stroke="none" d="M24 11.9c3 0 5.6 1 7.7 3l5.7-5.7A19 19 0 0 0 24 4 20 20 0 0 0 6.2 14.9l6.6 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></symbol>
+  </svg>
+
+  <header id="chrome">
+    <div class="tabbar">
+      <button class="mark button-icon" data-action="new" title="Открыть главную в новой вкладке" aria-label="Открыть главную в новой вкладке"><svg><use href="#i-mark"/></svg></button>
+      <div id="tablist" class="tablist" role="tablist" aria-label="Вкладки"></div>
+      <button class="button-icon add-tab" data-action="new" title="Новая вкладка (Ctrl+T)" aria-label="Новая вкладка"><svg><use href="#i-plus"/></svg></button>
+      <button id="detach" class="button-icon" title="Перенести вкладку в новое окно (Ctrl+Shift+M)&#10;Shift + щелчок — расположить окна рядом" aria-label="Перенести вкладку в новое окно"><svg viewBox="0 0 24 24"><rect x="9" y="4" width="12" height="11" rx="2"/><path d="M6 9H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1M9 8h12"/></svg></button>
+      <button id="find-tabs" class="button-icon" data-action="panel" data-value="finder" title="Поиск по вкладкам (Ctrl+Shift+A)" aria-label="Поиск по вкладкам"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button id="back" class="button-icon" data-action="back" title="Назад" aria-label="Назад" disabled><svg><use href="#i-back"/></svg></button>
+        <button id="forward" class="button-icon" data-action="forward" title="Вперёд" aria-label="Вперёд" disabled><svg><use href="#i-forward"/></svg></button>
+        <button id="reload" class="button-icon" data-action="reload" title="Обновить" aria-label="Обновить" disabled><svg><use href="#i-reload"/></svg></button>
+        <button class="button-icon toolbar-home" data-action="toolbarHome" title="Домой" aria-label="Домой"><svg><use href="#i-home"/></svg></button>
+      </div>
+      <form class="omnibox" id="address-form" role="search">
+        <button id="protection" class="button-icon" type="button" data-action="panel" data-value="security" title="Защита и адрес сайта" aria-label="Защита и адрес сайта"><svg id="address-icon" class="address-icon"><use href="#i-shield"/></svg></button>
+        <input id="address" aria-label="Адрес или поисковый запрос" type="text" placeholder="Поиск или адрес" spellcheck="false" autocomplete="off">
+        <button id="star" type="button" class="button-icon" data-action="bookmark" title="Добавить в закладки" aria-label="Добавить в закладки" disabled><svg><use href="#i-star"/></svg></button>
+      </form>
+      <div class="toolbar-group tools">
+        <button id="vpn-button" class="vpn-button" data-action="toggleVpn" aria-controls="vpn" title="VPN · Выключен" aria-label="VPN"><svg><use href="#i-shield"/></svg>VPN</button>
+        <button id="downloads" class="button-icon" data-action="downloads" title="Загрузки (Ctrl+J)" aria-label="Загрузки"><svg><use href="#i-download"/></svg></button>
+        <button class="button-icon" data-action="panel" data-value="bookmarks" title="Закладки" aria-label="Закладки"><svg><use href="#i-bookmarks"/></svg></button>
+        <button id="history-button" class="button-icon" data-action="panel" data-value="history" title="История (Ctrl+H)" aria-label="История"><svg><use href="#i-history"/></svg></button>
+        <button class="button-icon" data-action="panel" data-value="settings" title="Настройки" aria-label="Настройки"><svg><use href="#i-settings"/></svg></button>
+        <button id="google-button" class="profile-button" data-action="panel" data-value="profile" title="Аккаунт Google" aria-label="Аккаунт Google"><span class="avatar-mini"><svg><use href="#i-google"/></svg></span><span id="profile-label">Google</span></button>
+      </div>
+    </div>
+    <section id="guard-bar" aria-live="polite" hidden>
+      <svg aria-hidden="true"><use href="#i-shield"/></svg>
+      <div><strong id="guard-text" dir="ltr"></strong><small id="guard-detail" dir="ltr"></small></div>
+      <button id="guard-stop" class="secondary">Отмена</button>
+      <button id="guard-save" class="primary" hidden>Сохранить</button>
+    </section>
+  </header>
+
+  <main id="home" class="dashboard">
+    <section class="hero" aria-label="Поиск">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-content">
+        <h1>LunacyChr<span class="hero-star" aria-hidden="true">✦</span></h1>
+        <form id="home-form" class="hero-search" role="search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="home-search" type="search" placeholder="Куда отправимся?" aria-label="Поиск в интернете" autocomplete="off" spellcheck="false">
+          <button type="submit" title="Поиск" aria-label="Поиск"><svg><use href="#i-arrow"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <nav class="shortcuts" aria-label="Быстрый доступ">
+      <button class="quick" data-action="go" data-value="https://www.google.com/"><span class="quick-icon google"><svg><use href="#i-google"/></svg></span>Google</button>
+      <button class="quick" data-action="go" data-value="https://www.youtube.com/"><span class="quick-icon youtube"><svg><use href="#i-play"/></svg></span>YouTube</button>
+      <button class="quick" data-action="go" data-value="https://ru.wikipedia.org/"><span class="quick-icon wiki"><svg><use href="#i-book"/></svg></span>Википедия</button>
+      <button class="quick" data-action="panel" data-value="bookmarks"><span class="quick-icon saved"><svg><use href="#i-bookmarks"/></svg></span>Закладки</button>
+      <button class="quick" id="home-downloads" data-action="downloads"><span class="quick-icon drive"><svg><use href="#i-download"/></svg></span>Загрузки</button>
+    </nav>
+
+    <div class="dashboard-bottom">
+      <section class="wallpapers" aria-labelledby="wallpapers-heading">
+        <h2 id="wallpapers-heading">Обои</h2>
+        <div class="wallpaper-grid">
+          <button class="wallpaper kyoto" data-action="theme" data-value="kyoto" aria-pressed="true"><span>Ночной Киото</span><span class="selected-theme"><svg><use href="#i-check"/></svg></span></button>
+          <button class="wallpaper aurora" data-action="theme" data-value="aurora" aria-pressed="false"><span>Поезд под сиянием</span><span class="selected-theme"><svg><use href="#i-check"/></svg></span></button>
+          <button class="wallpaper sea" data-action="theme" data-value="sea" aria-pressed="false"><span>Морской закат</span><span class="selected-theme"><svg><use href="#i-check"/></svg></span></button>
+          <button class="wallpaper shrine" data-action="theme" data-value="shrine" aria-pressed="false"><span>Лесное святилище</span><span class="selected-theme"><svg><use href="#i-check"/></svg></span></button>
+          <button class="wallpaper cosmos" data-action="theme" data-value="cosmos" aria-pressed="false"><span>Звездопад</span><span class="selected-theme"><svg><use href="#i-check"/></svg></span></button>
+        </div>
+      </section>
+      <section class="performance" aria-labelledby="performance-heading">
+        <h2 id="performance-heading">Производительность</h2>
+        <button class="performance-card" data-action="panel" data-value="settings">
+          <span class="performance-icon"><svg><use href="#i-bolt"/></svg></span>
+          <span class="performance-copy"><strong id="performance-mode">Сон вкладок</strong><small id="performance-detail">Через 2 мин в фоне</small></span>
+          <svg class="performance-arrow"><use href="#i-forward"/></svg>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <main id="page-status" class="page-status" hidden>
+    <div class="status-card">
+      <span class="panel-icon"><svg><use href="#i-globe"/></svg></span>
+      <h1 id="status-title">Открываем страницу</h1>
+      <p id="status-text"></p>
+      <button id="status-vpn" class="primary" data-action="panel" data-value="vpn" hidden>Открыть VPN</button>
+      <div id="status-buttons" class="actions" hidden>
+        <button id="status-retry" class="primary" data-action="reload">Повторить</button>
+        <button id="status-https" class="primary" data-action="tryHttps" hidden>Попробовать HTTPS</button>
+        <button class="secondary" data-action="home">На главную</button>
+      </div>
+    </div>
+  </main>
+
+  <main id="panel" class="panel" hidden>
+    <div class="panel-inner">
+      <button class="button-icon close-panel" data-action="panel" title="Закрыть" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+      <section id="transfers" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-download"/></svg></span><h1>Загрузки</h1></div>
+        <div class="actions">
+          <button class="primary" data-action="openDownloads">Открыть папку «Загрузки»</button>
+          <button class="secondary" id="clear-transfers" data-action="clearTransfers">Убрать завершённые</button>
+        </div>
+        <h2>За этот сеанс</h2>
+        <p id="transfers-empty" class="empty">С начала работы браузера загрузок ещё не было.</p>
+        <div id="transfer-list" class="setting-list"></div>
+        <p class="history-foot">Здесь видны до 100 последних загрузок из всех окон. После выхода список очищается, файлы остаются на диске.</p>
+      </section>
+      <section id="finder" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-search"/></svg></span><h1>Поиск по вкладкам</h1></div>
+        <label class="history-search"><svg><use href="#i-search"/></svg><input id="find-query" type="search" aria-label="Название или домен" placeholder="Название страницы или домен" spellcheck="false" autocomplete="off"></label>
+        <div class="history-meta"><span id="find-count" role="status"></span><span>↑ ↓ выбрать　 Enter открыть　 Esc закрыть</span></div>
+        <div id="find-list"></div>
+        <p class="history-foot" id="find-hint"></p>
+      </section>
+      <section id="history" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-history"/></svg></span><h1>История</h1></div>
+        <div class="history-tools">
+          <label class="history-search"><svg><use href="#i-search"/></svg><input id="history-query" type="search" aria-label="Поиск по истории" placeholder="Поиск по названию или адресу" spellcheck="false" autocomplete="off"></label>
+          <button type="button" class="secondary" id="history-clear"><svg><use href="#i-trash"/></svg>Очистить историю</button>
+        </div>
+        <div id="history-confirm" hidden>
+          <strong>Удалить всю историю LunacyChr?</strong>
+          <p>Будут удалены все записи, включая скрытые поиском. Открытые вкладки, файлы cookie и закладки сохранятся.</p>
+          <div class="actions"><button type="button" class="secondary" id="history-cancel">Отмена</button><button type="button" class="primary" data-action="clearVisits" id="history-erase">Удалить всё</button></div>
+        </div>
+        <div class="history-meta">
+          <span id="history-count" role="status"></span>
+          <label>Записывать посещения<input id="keep-history" type="checkbox" class="switch" data-change="keepHistory"></label>
+        </div>
+        <p id="history-error" hidden role="alert"></p>
+        <p id="history-empty" class="empty" hidden></p>
+        <div id="history-list"></div>
+        <button class="secondary" id="history-more" hidden>Показать ещё</button>
+        <p class="history-foot">До 1 000 последних посещений на этом ПК. Запись истории и восстановление открытых вкладок настраиваются отдельно.</p>
+      </section>
+      <section id="vpn" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-shield"/></svg></span><h1>VPN для вкладок</h1></div>
+        <div class="vpn-layout">
+          <div class="vpn-card">
+            <div class="vpn-status"><span class="vpn-light"></span><strong id="vpn-state" role="status">Выключен</strong></div>
+            <p id="vpn-server" hidden></p>
+            <form id="vpn-form" autocomplete="off">
+              <label for="vpn-link">Ссылка на подписку или сервер VLESS</label>
+              <input id="vpn-link" type="password" placeholder="https://… или vless://…" spellcheck="false" autocomplete="new-password" maxlength="16384" autocapitalize="off">
+              <label class="remember"><input id="vpn-remember" type="checkbox">Запомнить в этом профиле Windows</label>
+            </form>
+            <p id="vpn-error" role="alert" hidden></p>
+            <p id="subscription-error" role="alert" hidden></p>
+            <div class="actions">
+              <button id="vpn-connect" class="primary" type="submit" form="vpn-form">Подключить</button>
+              <button id="vpn-check" class="secondary" data-action="vpnCheck" hidden>Проверить связь</button>
+              <button id="vpn-stop" class="primary" data-action="vpnStop" hidden>Отключить</button>
+              <button id="vpn-forget" class="secondary" data-action="vpnForget" hidden>Удалить профиль</button>
+            </div>
+          </div>
+          <aside class="vpn-info" id="vpn-info">
+            <h2>Где работает VPN</h2>
+            <p>Прокси VLESS обслуживает веб-запросы встроенных вкладок LunacyChr. У Chrome, Edge и других приложений свои настройки сети.</p>
+            <p>При переключении вкладки перезагружаются. Сохрани введённые данные. Для VPN используется отдельная сессия сайтов.</p>
+            <p>Вставь HTTPS-ссылку от Sigma VPN или другого провайдера и нажми «Загрузить серверы». Для проверки связи через сервер отправляется запрос Microsoft.</p>
+          </aside>
+          <section id="subscription" class="subscription" hidden>
+            <div class="subscription-heading">
+              <div><h2 id="subscription-title"></h2><small id="subscription-time"></small></div>
+              <button id="subscription-refresh" class="button-icon" data-action="subRefresh" title="Обновить список" aria-label="Обновить список"><svg><use href="#i-reload"/></svg></button>
+            </div>
+            <div class="quota">
+              <span id="subscription-usage"></span>
+              <span id="subscription-expiry"></span>
+            </div>
+            <progress id="subscription-meter" aria-label="Использовано трафика" hidden></progress>
+            <small id="subscription-remaining"></small>
+            <div class="server-search"><svg><use href="#i-search"/></svg><input id="server-search" type="search" placeholder="Найти сервер" aria-label="Найти сервер" autocomplete="off"><span id="server-count"></span></div>
+            <div id="server-list"></div>
+            <p id="subscription-skipped" hidden></p>
+            <div class="subscription-footer">
+              <span id="subscription-save-status"></span>
+              <button class="secondary" id="subscription-delete">Удалить подписку</button>
+            </div>
+            <div class="actions" id="subscription-confirm" hidden>
+              <span>Удалить список и сохранённую ссылку?</span>
+              <button class="secondary" data-action="subForget">Удалить</button>
+              <button class="secondary" id="subscription-cancel">Отмена</button>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="security" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-shield"/></svg></span><h1>Защита</h1></div>
+        <div class="guard-site">
+          <strong id="guard-domain" dir="ltr"></strong>
+          <p id="guard-connection"></p>
+        </div>
+        <h2>Правила для всех окон</h2>
+        <div class="setting-list">
+          <label class="setting"><span><strong>Строгий режим</strong><small>Запрещает новые окна сайтов и запросы разрешений. Для загрузок остаётся подтверждение. Вход через отдельное окно может перестать работать.</small></span><input id="guard-strict" class="switch" type="checkbox" data-change="strict"></label>
+          <label class="setting"><span><strong>Блокировать камеру, микрофон и геолокацию</strong><small>Действует на новые запросы. Ранее выданные права и активные звонки сохраняются.</small></span><input id="guard-sensors" class="switch" type="checkbox" data-change="sensors"></label>
+        </div>
+        <h2>Конфиденциальность и переходы</h2>
+        <div class="setting-list">
+          <label class="setting"><span><strong>Усиленная защита от отслеживания</strong><small>Переключает WebView2 со сбалансированной защиты на строгую. После обновления страницы некоторые виджеты и формы входа могут перестать работать.</small></span><input type="checkbox" class="switch" data-option="StrictTracking"></label>
+          <label class="setting"><span><strong>Запретить всплывающие окна</strong><small>Блокирует запросы сайтов на открытие вкладок без показа диалога. В строгом режиме включено всегда.</small></span><input type="checkbox" class="switch" data-option="BlockPopups"></label>
+          <label class="setting"><span><strong>Не открывать почту и звонки из сайтов</strong><small>Запрещает переходы по ссылкам mailto и tel во внешние приложения. В строгом режиме включено всегда.</small></span><input type="checkbox" class="switch" data-option="BlockExternal"></label>
+          <label class="setting"><span><strong>Отключить автозаполнение форм и предложение сохранить пароль</strong><small>Ранее сохранённые данные останутся в профиле. Действует на встроенные сайты.</small></span><input type="checkbox" class="switch" data-option="DisableAutofill"></label>
+        </div>
+        <h2>Постоянная защита</h2>
+        <div class="setting-list">
+          <div class="setting"><span><strong>Соединение</strong><small>Останавливаем переходы по HTTP, кроме локального компьютера. Отклоняем ошибки сертификатов.</small></span></div>
+          <div class="setting"><span><strong>Файлы и разрешения</strong><small>Перед сохранением любого типа файла, включая APK, спрашиваем подтверждение. Автоматические серии загрузок блокируются. Запросы уведомлений и фонового чтения буфера отклоняются. Содержимое файлов не проверяется.</small></span></div>
+          <div class="setting"><span><strong>Microsoft Defender SmartScreen</strong><small>Браузер запрашивает проверку репутации сайтов и загрузок. Итог зависит от настроек Windows.</small></span></div>
+          <div class="setting"><span><strong id="guard-runtime"></strong><small id="guard-update"></small></span></div>
+        </div>
+        <p class="history-foot">Если «проверка на робота» просит нажать Win + R и вставить команду, закрой вкладку.</p>
+      </section>
+      <section id="settings" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-settings"/></svg></span><h1>Настройки</h1></div>
+        <button class="secondary" data-action="panel" data-value="security"><svg><use href="#i-shield"/></svg>Защита сайтов и загрузок</button>
+        <h2>Браузер по умолчанию</h2>
+        <div class="setting-list">
+          <div class="setting default-setting">
+            <span><strong id="default-status"></strong><small id="default-info"></small></span>
+            <button id="default-browser" class="primary" data-action="defaultBrowser">Сделать основным</button>
+          </div>
+        </div>
+        <h2>Вкладки и звук</h2>
+        <div class="setting-list">
+          <label class="setting"><span><strong>Кнопка «Домой» открывает новую вкладку</strong><small>Логотип LunacyChr всегда открывает главную отдельно.</small></span><input type="checkbox" class="switch" data-option="HomeNewTab"></label>
+          <label class="setting"><span><strong>Поиск с главной в новой вкладке</strong><small>Сохраняет главную при вводе запроса или адреса в центральной строке.</small></span><input type="checkbox" class="switch" data-option="SearchNewTab"></label>
+          <label class="setting"><span><strong>Спрашивать перед закрытием окна</strong><small>Если открыто несколько вкладок, браузер попросит подтверждение.</small></span><input type="checkbox" class="switch" data-option="ConfirmClose"></label>
+          <label class="setting"><span><strong>Не усыплять закреплённые вкладки</strong><small>Они продолжат работать в фоне и могут потреблять больше памяти.</small></span><input type="checkbox" class="switch" data-option="KeepPinsAwake"></label>
+          <label class="setting"><span><strong>Отключить звук сайтов</strong><small>Действует на открытые и новые вкладки во всех окнах LunacyChr.</small></span><input type="checkbox" class="switch" data-option="MuteSites"></label>
+        </div>
+        <h2>Производительность</h2>
+        <label class="setting hz-eco"><span><strong>Экорежим</strong><small>Оставляет до одной тихой вкладки в фоне на 45 секунд, снижает расход памяти в фоне и выключает эффекты. Выключи режим, чтобы вернуть свои настройки.</small></span><input id="eco" class="switch" type="checkbox" data-change="eco"></label>
+        <div class="hz-summary"><span id="tab-count" role="status"></span><button class="secondary" id="sleep-now" data-action="sleepNow">Усыпить фоновые</button></div>
+        <div class="option-grid" role="group" aria-label="Режим фоновых вкладок">
+          <button class="mode" data-action="performance" data-value="sleep" aria-pressed="true"><svg><use href="#i-sleep"/></svg><strong>Сон вкладок</strong><small>Приостанавливает неактивные страницы. Вкладки со звуком продолжают работать.</small></button>
+          <button class="mode" data-action="performance" data-value="memory" aria-pressed="false"><svg><use href="#i-bolt"/></svg><strong>Экономия памяти</strong><small>Снижает приоритет памяти в фоне. Страницы продолжают работать.</small></button>
+          <button class="mode" data-action="performance" data-value="full" aria-pressed="false"><svg><use href="#i-globe"/></svg><strong>Без ограничений</strong><small>Фоновые вкладки работают в обычном режиме.</small></button>
+        </div>
+        <div class="setting-list">
+          <div class="setting" id="sleep-setting"><label for="sleep-seconds"><strong>Задержка сна</strong><small>От 15 до 3 600 секунд</small></label><form class="setting-input" id="sleep-form"><input id="sleep-seconds" type="number" min="15" max="3600" required><span>сек</span><button class="secondary" type="submit">Сохранить</button></form></div>
+          <label class="setting" id="limit-setting"><span><strong>Сколько вкладок оставить в фоне</strong><small>Старые вкладки сверх лимита засыпают раньше. Вкладки со звуком и загрузкой пропускаются.</small></span><select id="awake-limit" data-change="awakeLimit"><option value="0">Только таймер</option><option>1</option><option>3</option><option>5</option><option>10</option></select></label>
+          <label class="setting"><span><strong>Блокировать изображения на сайтах</strong><small>Уменьшает трафик. Применяется при загрузке страницы.</small></span><input id="block-images" class="switch" type="checkbox" data-change="images"></label>
+          <label class="setting"><span><strong>Отключить загрузку веб-шрифтов</strong><small>Экономит трафик, но значки и текст могут измениться.</small></span><input id="block-fonts" class="switch" type="checkbox" data-change="fonts"></label>
+          <label class="setting"><span><strong>Анимации интерфейса</strong><small>Переходы и эффекты стартовой страницы.</small></span><input id="animations" class="switch" type="checkbox" data-change="animations"></label>
+        </div>
+        <h2>Приватность и запуск</h2>
+        <div class="setting-list">
+          <label class="setting"><span><strong>Запретить камеру, микрофон и геолокацию</strong><small>Отклоняет новые запросы сайтов. Уже выданные разрешения и работающие звонки сохраняются.</small></span><input id="block-sensors" class="switch" type="checkbox" data-change="sensors"></label>
+          <label class="setting"><span><strong>Восстанавливать вкладки</strong><small>Адреса вкладок записываются в settings.json без шифрования. Закладки сохраняются отдельно от этой настройки в том же файле.</small></span><input id="restore-tabs" class="switch" type="checkbox" data-change="restore"></label>
+          <label class="setting"><span><strong>Профиль LunacyChr-Google.exe</strong><small>Выбор только для отдельной программы. Вкладки LunacyChr остаются в этом окне.</small></span><select id="google-browser" data-change="googleBrowser"><option value="default">Chrome или Edge</option><option value="chrome">Google Chrome</option><option value="edge">Microsoft Edge</option></select></label>
+          <label class="setting"><span><strong>Поисковая система</strong><small>Используется в адресной строке и на стартовой странице.</small></span><select id="search-engine" data-change="search"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option><option value="yandex">Яндекс</option></select></label>
+        </div>
+      </section>
+
+      <section id="bookmarks" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-bookmarks"/></svg></span><h1>Закладки</h1></div>
+        <p id="bookmarks-empty" class="empty">Откройте сайт и нажмите на звёздочку в адресной строке, чтобы сохранить страницу.</p>
+        <div id="bookmark-list" class="bookmark-list"></div>
+      </section>
+
+      <section id="profile" class="panel-page" hidden>
+        <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-google"/></svg></span><h1>Аккаунт Google</h1></div>
+        <div class="account-layout">
+          <div class="account-card">
+            <h2>Вход в этой вкладке</h2>
+            <p>На YouTube нажми «Войти» или открой страницу Google здесь. Для регистрации выбери «Создать аккаунт» на странице входа.</p>
+            <div class="actions">
+              <button class="primary" type="button" data-action="go" data-value="https://www.youtube.com/">Открыть YouTube</button>
+              <button class="secondary" id="account-signin" type="button" data-action="go" data-value="https://accounts.google.com/">Войти в Google</button>
+            </div>
+          </div>
+          <div class="account-card">
+            <h2>Где сохранится вход</h2>
+            <p>Обычные вкладки используют один профиль. У вкладок с VPN отдельный профиль. Google может ограничить вход во встроенном браузере.</p>
+            <p>Перед вводом пароля Google проверь адрес <strong>https://accounts.google.com/</strong>.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

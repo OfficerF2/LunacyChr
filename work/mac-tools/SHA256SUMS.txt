@@ -1,0 +1,4 @@
+4b70082b29acbb746d1a0d4f20290ca7f988f2c07a29a2082b2b3b88bac79b1e  electron-v45.8.2-darwin-arm64.zip
+5f24b6b10fdc4c40ca1ff4927cc4f7f29a3743f63230a4970d10c282f5b8ab2f  electron-v45.8.2-darwin-x64.zip
+feb840618e02b5df981a920f19b00222c5ff939dfde8e56ac2f7b2cf5a91e6da  Xray-macos-64.zip
+c3557df4142391c5d10e9f05ef35bd7ed5ea0bb6e6d847eeb03ec350db2f130d  Xray-macos-arm64-v8a.zip

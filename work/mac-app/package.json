@@ -1,0 +1,8 @@
+{
+  "name": "lunacychr",
+  "productName": "LunacyChr",
+  "version": "2.2.1",
+  "description": "LunacyChr для macOS",
+  "main": "main.js",
+  "private": true
+}

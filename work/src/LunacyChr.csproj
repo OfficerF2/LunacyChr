@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>LunacyChr.ico</ApplicationIcon>
+    <AssemblyTitle>LunacyChr</AssemblyTitle>
+    <Description>Персональный браузер для Windows</Description>
+    <Version>2.4.0</Version>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Security" />
+    <Reference Include="System.Net.Http" />
+    <Content Include="..\core\xray.exe" Link="core\xray.exe" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+    <Content Include="ui\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="ui\site-effects.js" LogicalName="site-effects.js" />
+    <EmbeddedResource Include="ui\star.svg;ui\sakura.svg;ui\comet.svg" LogicalName="%(Filename)%(Extension)" />
+    <Content Include="Chrome-Edge\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="GoogleLauncher" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath);$(TargetPath).config" DestinationFiles="$(TargetDir)LunacyChr-Google.exe;$(TargetDir)LunacyChr-Google.exe.config" />
+  </Target>
+</Project>
