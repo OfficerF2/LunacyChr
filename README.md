@@ -2,7 +2,7 @@
 
 Браузер с настраиваемой стартовой страницей, виджетами, аниме-обоями, историей и вкладками в нескольких окнах.
 
-[Windows 2.5](https://github.com/OfficerF2/LunacyChr/releases/tag/v2.5) · [macOS 2.2.1](https://github.com/OfficerF2/LunacyChr/releases/tag/v2.4) · [Все выпуски](https://github.com/OfficerF2/LunacyChr/releases) · [SHA-256 архивов](SHA256SUMS.txt)
+[Windows 2.5](https://github.com/OfficerF2/LunacyChr/releases/tag/v2.5) · [macOS 2.2.2](https://github.com/OfficerF2/LunacyChr/releases/tag/macos-v2.2.2) · [Все выпуски](https://github.com/OfficerF2/LunacyChr/releases) · [SHA-256 архивов](SHA256SUMS.txt)
 
 ![Стартовая страница LunacyChr](docs/home.png)
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | Windows 2.5, x64, WebView2 | [Установка и настройки](docs/Windows.md) |
 | Windows 2.5 Clean | Отдельный профиль и отдельная регистрация в Windows |
-| macOS 2.2.1, Apple Silicon и Intel | [Предварительная версия для Mac](work/mac-tools/mac-guide.txt) |
+| macOS 2.2.2, Apple Silicon и Intel | [Предварительная версия для Mac](work/mac-tools/mac-guide.txt) |
 
 Для полноэкранного видео используйте кнопку плеера. Нажмите Esc для выхода. В Windows клавиша F11 разворачивает текущий сайт. Выбор профиля производительности отключает экорежим, сохраняя заданную задержку сна вкладок.
 

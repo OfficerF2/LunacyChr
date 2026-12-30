@@ -16,6 +16,7 @@ protocol.registerSchemesAsPrivileged([{scheme:"lunacy",privileges:{standard:true
 const UI="lunacy://app/index.html",asset=name=>path.join(__dirname,"ui",name);
 const windows=new Set(),owners=new Map();
 const prefs={Theme:"kyoto",SleepSeconds:0,LowMemory:true,AwakeLimit:0,Eco:false,BlockImages:false,BlockFonts:false,BlockSensors:true,Animations:true,RestoreTabs:true,SearchEngine:"google"};
+prefs.LastSleepSeconds=120;
 let serial=0,historyRev=0,history=[],marks=[],recent=[],restore=[],strict=false,recording=true;
 let direct,tunnel,shellSession,quitting=false,locked=false,diskIssue="",timer,dirty=false;
 let vpnRequired=false,processVPN,savedLink="",sub=null,connectedLink="",subRev=0,busy=false,importing=false,checking=false,checkMs=null,vpnIssue="",importError="",nextRefresh=0;
@@ -26,6 +27,7 @@ function readProfile(){
     if(!fs.existsSync(storage))return;
     const d=JSON.parse(safeStorage.decryptString(fs.readFileSync(storage)));
     for(const k of Object.keys(prefs))if(typeof d.prefs?.[k]===typeof prefs[k])prefs[k]=d.prefs[k];
+    if(prefs.SleepSeconds)prefs.LastSleepSeconds=prefs.SleepSeconds;
     strict=!!d.strict;recording=d.recording!==false;
     marks=d.marks.filter(m=>persist(m.url)).slice(0,100);
     history=d.history.filter(v=>persist(v.Url)).slice(0,1000);
@@ -62,10 +64,16 @@ function verifyRequest(url){
   return /^(data:|blob:|about:blank$|wss:)/i.test(url);
 }
 const webPrefs={nodeIntegration:false,nodeIntegrationInSubFrames:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,plugins:false,devTools:false,dragDropNavigation:false,disableDialogs:true,navigateOnDragDrop:false};
+function canExpand(wc){
+  const t=owners.get(wc?.id),w=t?.owner;
+  return !!(w&&w.active===t&&!w.panel&&!t.home&&!t.error&&w.display===t.view&&
+    !w.win.isDestroyed()&&w.win.isFocused()&&isReady()&&allowed(wc.getURL()));
+}
 function protect(s){
   const can=(wc,p,origin)=>!strict&&!prefs.BlockSensors&&["media","geolocation"].includes(p)&&owners.has(wc?.id)&&allowed(origin);
-  s.setPermissionCheckHandler(()=>false);
+  s.setPermissionCheckHandler((wc,p)=>p==="fullscreen"&&canExpand(wc));
   s.setPermissionRequestHandler((wc,p,answer,details)=>{
+    if(p==="fullscreen")return answer(canExpand(wc));
     const t=owners.get(wc?.id),url=details.requestingUrl||wc?.getURL();
     if(!can(wc,p,url)||!t||t.owner.active!==t||!details.isMainFrame||parse(url)?.origin!==parse(t.url)?.origin){
       if(t&&p!=="fullscreen")notice(t,"Запрос разрешения отклонён.");
@@ -126,12 +134,25 @@ function dispose(t){
 }
 function attach(t,popup){
   if(t.view)return t.view.webContents;
-  const webPreferences={...webPrefs,session:vpnRequired?tunnel:direct,backgroundThrottling:true};
+  const webPreferences={...webPrefs,session:vpnRequired?tunnel:direct,backgroundThrottling:true,disableHtmlFullscreenWindowResize:true};
   // Electron passes an existing guest for window.open. Preserve its opener and POST data.
   const view=t.view=popup?new BrowserView({webContents:popup.webContents,webPreferences}):new WebContentsView({webPreferences});
   const wc=view.webContents;owners.set(wc.id,t);t.asleep=false;
   wc.setBackgroundThrottling(prefs.Eco||prefs.LowMemory||prefs.SleepSeconds>0);
   const live=()=>t.view===view&&!wc.isDestroyed();
+  wc.on("enter-html-full-screen",()=>{
+    if(live()&&canExpand(wc))t.owner.expand(view);
+    else if(live())exitPlayer(wc);
+  });
+  wc.on("leave-html-full-screen",()=>{if(t.owner.player===view)t.owner.collapse(false)});
+  wc.on("before-input-event",(event,key)=>{
+    if(key.type==="keyDown"&&key.key==="Escape"&&t.owner.player===view){
+      event.preventDefault();t.owner.collapse(true);
+    }
+  });
+  wc.on("did-start-navigation",(_,details)=>{
+    if(details.isMainFrame&&!details.isSameDocument&&t.owner.player===view)t.owner.collapse(true);
+  });
   const nav=(e,url)=>{
     url=e.url||url;
     if(!live()||!isReady()||(!allowed(url)&&url!=="about:blank")){
@@ -243,6 +264,9 @@ function suspend(w,now=false){
   }
   w.render();
 }
+function exitPlayer(wc){
+  if(!wc.isDestroyed())wc.executeJavaScriptInIsolatedWorld(1002,[{code:"if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});"}]).catch(()=>{});
+}
 class Browser{
   constructor(){
     this.tabs=[];this.id=++serial;this.height=99;this.panel=null;this.display=null;this.ready=false;
@@ -254,6 +278,7 @@ class Browser{
     ui.on("will-navigate",e=>e.preventDefault());
     ui.on("will-attach-webview",e=>e.preventDefault());
     win.on("resize",()=>this.fit());
+    win.on("leave-full-screen",()=>{if(this.player)this.collapse(true)});
     win.on("close",()=>{if(!quitting&&windows.size===1)save()});
     win.on("closed",()=>{
       this.ready=false;this.display=null;windows.delete(this);
@@ -301,12 +326,34 @@ class Browser{
   focusAddress(){this.show();this.send({focusAddress:true})}
   toast(msg){this.message=msg;this.render()}
   send(data){if(this.ready&&!this.win.isDestroyed())this.win.webContents.send("model",data)}
+  expand(view){
+    if(this.player||this.display!==view)return;
+    this.player=view;
+    this.restoreWindow=!this.win.isFullScreen()&&!(process.platform==="darwin"&&this.win.isSimpleFullScreen());
+    if(this.restoreWindow){
+      if(process.platform==="darwin")this.win.setSimpleFullScreen(true);
+      else this.win.setFullScreen(true);
+    }
+    this.fit();
+  }
+  collapse(exit){
+    const view=this.player;if(!view)return;
+    this.player=null;
+    if(exit)exitPlayer(view.webContents);
+    if(this.restoreWindow&&!this.win.isDestroyed()){
+      if(process.platform==="darwin")this.win.setSimpleFullScreen(false);
+      else this.win.setFullScreen(false);
+    }
+    this.fit();
+  }
   fit(){
     if(!this.display||this.win.isDestroyed())return;
     const [width,height]=this.win.getContentSize();
-    this.display.setBounds({x:0,y:this.height,width,height:Math.max(1,height-this.height)});
+    const y=this.player?0:this.height;
+    this.display.setBounds({x:0,y,width,height:Math.max(1,height-y)});
   }
   hideSite(){
+    if(this.player)this.collapse(true);
     if(this.display&&!this.win.isDestroyed()){
       if(this.display instanceof BrowserView)this.win.removeBrowserView(this.display);
       else this.win.contentView.removeChildView(this.display);
@@ -414,16 +461,24 @@ class Browser{
       case "strict":strict=!!v;break;
       case "theme":if(["kyoto","aurora","cosmos","shrine","sea"].includes(v))prefs.Theme=v;break;
       case "search":if(Object.hasOwn(engines,v))prefs.SearchEngine=v;break;
-      case "performance":prefs.LowMemory=v==="memory";prefs.SleepSeconds=v==="sleep"?prefs.SleepSeconds||120:0;break;
+      case "performance":
+        if(!["sleep","memory","full"].includes(v))return;
+        prefs.Eco=false;prefs.LowMemory=v==="memory";prefs.SleepSeconds=v==="sleep"?prefs.LastSleepSeconds:0;break;
       case "awakeLimit":if([0,1,3,5,10].includes(+v))prefs.AwakeLimit=+v;break;
-      case "sleep":if(Number.isInteger(v)&&v>=15&&v<=3600)prefs.SleepSeconds=v;break;
+      case "sleep":
+        if(Number.isInteger(v)&&v>=15&&v<=3600){
+          prefs.LastSleepSeconds=prefs.SleepSeconds=v;
+          this.message="Задержка сна сохранена — "+v+" сек.";
+        }
+        break;
       case "sleepNow":suspend(this,true);return;
       case "downloads":require("electron").shell.openPath(app.getPath("downloads"));return;
       case "sensors":case "eco":case "animations":case "fonts":case "images":case "restore":
+        if(a==="animations"&&v&&prefs.Eco){prefs.Eco=false;this.message="Анимации включены. Экорежим выключен."}
         prefs[({sensors:"BlockSensors",eco:"Eco",animations:"Animations",fonts:"BlockFonts",images:"BlockImages",restore:"RestoreTabs"})[a]]=!!v;break;
       default:if(/^(vpn|sub)/.test(a))vpnCommand(c);return;
     }
-    if(a==="performance"||a==="eco"){
+    if(a==="performance"||a==="eco"||a==="animations"){
       for(const win of windows)for(const tab of win.tabs)
         tab.view?.webContents.setBackgroundThrottling(prefs.Eco||prefs.LowMemory||prefs.SleepSeconds>0);
     }

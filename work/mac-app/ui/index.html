@@ -245,8 +245,9 @@
       <section id="settings" class="panel-page" hidden>
         <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-settings"/></svg></span><h1>Настройки</h1></div>
         <button class="secondary" data-action="panel" data-value="security"><svg><use href="#i-shield"/></svg>Защита сайтов и загрузок</button>
-        <h2>Производительность</h2>
-        <label class="setting hz-eco"><span><strong>Экорежим</strong><small>Выгружает тихие вкладки через 45 секунд и отключает эффекты. Несохранённые данные могут пропасть. Выключи режим, чтобы вернуть свои настройки.</small></span><input id="eco" class="switch" type="checkbox" data-change="eco"></label>
+        <h2 class="mode-heading">Производительность <span id="mode-status" role="status"></span></h2>
+        <label class="setting hz-eco"><span><strong>Экорежим</strong><small>Выгружает тихие вкладки через 45 секунд и отключает эффекты. Несохранённые данные могут пропасть. Выбор другого режима или включение анимаций отключит экорежим.</small></span><input id="eco" class="switch" type="checkbox" data-change="eco"></label>
+        <p id="sleep-hint" hidden></p>
         <div class="hz-summary"><span id="tab-count" role="status"></span><button class="secondary" id="sleep-now" data-action="sleepNow">Усыпить фоновые</button></div>
         <div class="option-grid" role="group" aria-label="Режим фоновых вкладок">
           <button class="mode" data-action="performance" data-value="sleep" aria-pressed="true"><svg><use href="#i-sleep"/></svg><strong>Сон вкладок</strong><small>Выгружает фоновые страницы без звука. Несохранённые данные могут пропасть.</small></button>

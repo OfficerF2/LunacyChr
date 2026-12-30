@@ -74,7 +74,7 @@ function pack(arch){
   const contents=readZip(path.join(tools,"electron-v45.8.2-darwin-"+arch+".zip"));
   const xr=readZip(path.join(tools,arm?"Xray-macos-arm64-v8a.zip":"Xray-macos-64.zip"));
   const root="LunacyChr.app/Contents/",res=root+"Resources/",out=new Map();
-  const version="2.2.1";
+  const version="2.2.2";
   for(let [name,e] of contents){
     if(name==="version"||name.endsWith("/default_app.asar")||name.endsWith("/electron.icns"))continue;
     name=name.replace(/^Electron\.app/,"LunacyChr.app").replaceAll("Electron Helper","LunacyChr Helper").replace(/\/MacOS\/Electron$/,"/MacOS/LunacyChr");

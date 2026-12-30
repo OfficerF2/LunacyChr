@@ -179,7 +179,7 @@ function renderSettings(prefs) {
   if (root.dataset.animations !== animations) root.dataset.animations = animations;
   root.toggleAttribute("data-eco", prefs.Eco);
   element("eco").checked = prefs.Eco;
-  for (const control of document.querySelectorAll(".mode, #animations")) control.disabled = prefs.Eco;
+  for (const control of document.querySelectorAll(".mode, #animations")) control.disabled = false;
   const mode = prefs.SleepSeconds ? "sleep" : (prefs.LowMemory ? "memory" : "full");
   const modeText = { sleep: "Сон вкладок", memory: "Тихий фон", full: "Без ограничений" };
   const duration = prefs.SleepSeconds % 60 === 0 ? `${prefs.SleepSeconds / 60} мин` : `${prefs.SleepSeconds} сек`;
@@ -188,13 +188,14 @@ function renderSettings(prefs) {
     (mode === "memory" ? "Фоновые таймеры ограничены" : "Обычная работа вкладок");
 
   for (const control of document.querySelectorAll(".wallpaper, .mode")) {
-    const current = control.classList.contains("wallpaper") ? prefs.Theme : mode;
+    const current = control.classList.contains("wallpaper") ? prefs.Theme : prefs.Eco ? "eco" : mode;
     control.setAttribute("aria-pressed", control.dataset.value === current);
   }
   if (prefs.Eco) {
     element("performance-mode").textContent = "Экорежим";
     element("performance-detail").textContent = "Сон через 45 сек";
   }
+  element("mode-status").textContent = prefs.Eco ? "Экорежим" : modeText[mode];
   element("sleep-setting").hidden = element("limit-setting").hidden = prefs.Eco || !prefs.SleepSeconds;
   element("sleep-now").hidden = !prefs.Eco && !prefs.SleepSeconds;
   element("awake-limit").value = String(prefs.AwakeLimit);
@@ -309,7 +310,14 @@ function render(next) {
   const asleep = next.tabs.filter(t => t.asleep).length;
   const awake = next.tabs.filter(t => t.loaded && !t.asleep).length;
   element("tab-count").textContent = `Вкладки · ${next.tabs.length}    Работающие страницы · ${awake}    Спят · ${asleep}`;
-  element("sleep-now").disabled = !next.tabs.some(t => t.loaded && !t.asleep && t.id !== next.active);
+  const candidates = next.tabs.filter(t => t.loaded && !t.asleep && t.id !== next.active);
+  const canSleep = candidates.some(t => !t.loading && !t.audible && !(t.pinned && next.prefs.KeepPinsAwake) && !t.home);
+  element("sleep-now").disabled = !canSleep;
+  const help = element("sleep-hint");
+  help.hidden = canSleep || element("sleep-now").hidden;
+  help.textContent = !candidates.length ? "Для сна нужна открытая в фоне страница сайта." :
+    candidates.every(t => t.pinned && next.prefs.KeepPinsAwake) ? "Закреплённые вкладки исключены из сна в настройках." :
+    "Сейчас нет подходящих вкладок. Звучащие и загружаемые страницы остаются активными.";
   
   renderVpn(next.vpn);
   const changedTab = state?.active !== next.active;
