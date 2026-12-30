@@ -54,6 +54,8 @@ internal sealed partial class BrowserWindow
                 message = "Для части вкладок понадобится перезапустить браузер.";
             }
         }
+        if (name == "KeepPinsAwake")
+            foreach (var window in windows) window.ApplyMemoryPolicy();
         Save();
         Broadcast();
     }

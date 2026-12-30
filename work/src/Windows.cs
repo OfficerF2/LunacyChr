@@ -130,6 +130,7 @@ internal sealed partial class BrowserWindow
         }
 
         int index = tabs.IndexOf(tab);
+        if (fullscreenTab == tab) RestoreSite();
         if (tab.View != null)
         {
             tab.View.Visible = false;

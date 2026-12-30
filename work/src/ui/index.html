@@ -281,8 +281,9 @@
           <label class="setting"><span><strong>Не усыплять закреплённые вкладки</strong><small>Они продолжат работать в фоне и могут потреблять больше памяти.</small></span><input type="checkbox" class="switch" data-option="KeepPinsAwake"></label>
           <label class="setting"><span><strong>Отключить звук сайтов</strong><small>Действует на открытые и новые вкладки во всех окнах LunacyChr.</small></span><input type="checkbox" class="switch" data-option="MuteSites"></label>
         </div>
-        <h2>Производительность</h2>
-        <label class="setting hz-eco"><span><strong>Экорежим</strong><small>Оставляет до одной тихой вкладки в фоне на 45 секунд, снижает расход памяти в фоне и выключает эффекты. Выключи режим, чтобы вернуть свои настройки.</small></span><input id="eco" class="switch" type="checkbox" data-change="eco"></label>
+        <h2 class="mode-heading">Производительность <span id="mode-status" role="status"></span></h2>
+        <label class="setting hz-eco"><span><strong>Экорежим</strong><small>Оставляет до одной тихой вкладки в фоне на 45 секунд, снижает расход памяти в фоне и выключает эффекты. Выбор другого режима или включение анимаций отключит экорежим.</small></span><input id="eco" class="switch" type="checkbox" data-change="eco"></label>
+        <p id="sleep-hint" hidden></p>
         <div class="hz-summary"><span id="tab-count" role="status"></span><button class="secondary" id="sleep-now" data-action="sleepNow">Усыпить фоновые</button></div>
         <div class="option-grid" role="group" aria-label="Режим фоновых вкладок">
           <button class="mode" data-action="performance" data-value="sleep" aria-pressed="true"><svg><use href="#i-sleep"/></svg><strong>Сон вкладок</strong><small>Приостанавливает неактивные страницы. Вкладки со звуком продолжают работать.</small></button>

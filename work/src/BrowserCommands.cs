@@ -122,9 +122,9 @@ internal sealed partial class BrowserWindow
             case "sleep":
                 if (number >= 15 && number <= 3600 && data.SleepSeconds != 0)
                 {
-                    data.SleepSeconds = number;
+                    data.SleepSeconds = data.LastSleepSeconds = number;
                     Save();
-                    SendState();
+                    Notify($"Задержка сна сохранена — {number} сек.");
                 }
                 break;
             case "images": data.BlockImages = enabled; Save(); Notify("Настройка изображений применится при следующей загрузке страницы."); break;
@@ -145,7 +145,17 @@ internal sealed partial class BrowserWindow
                 Save();
                 SendState();
                 break;
-            case "animations": data.Animations = enabled; Save(); SendState(); break;
+            case "animations":
+                data.Animations = enabled;
+                if (enabled && data.Eco)
+                {
+                    data.Eco = false;
+                    foreach (var window in windows) window.ApplyMemoryPolicy();
+                    message = "Анимации включены. Экорежим выключен.";
+                }
+                Save();
+                SendState();
+                break;
             case "restore": data.RestoreTabs = enabled; Save(); SendState(); break;
             case "googleBrowser": SelectSiteBrowser(value); break;
         }
@@ -201,11 +211,12 @@ internal sealed partial class BrowserWindow
     {
         switch (value)
         {
-            case "sleep": if (data.SleepSeconds == 0) data.SleepSeconds = 120; data.LowMemory = false; break;
+            case "sleep": data.SleepSeconds = data.LastSleepSeconds; data.LowMemory = false; break;
             case "memory": data.SleepSeconds = 0; data.LowMemory = true; break;
             case "full": data.SleepSeconds = 0; data.LowMemory = false; break;
             default: return;
         }
+        data.Eco = false;
         ApplyMemoryPolicy();
         Save();
         SendState();
@@ -237,6 +248,7 @@ internal sealed partial class BrowserWindow
 
     private void FocusAddress()
     {
+        RestoreSite();
         if (dialog != null) ShowPanel(null);
         shell.Focus();
         if (ready) shell.CoreWebView2.PostWebMessageAsJson("{\"focusAddress\":true}");
@@ -248,6 +260,13 @@ internal sealed partial class BrowserWindow
     {
         switch (keyData)
         {
+            case Keys.Escape when fullscreenTab != null:
+            case Keys.F11 when fullscreenTab != null:
+                RestoreSite();
+                return true;
+            case Keys.F11 when CanExpand(active):
+                ExpandSite(active);
+                return true;
             case Keys.Control | Keys.N: BeginInvoke(new Action(() => OpenWindow())); return true;
             case Keys.Control | Keys.Shift | Keys.M:
                 var selected = active;
@@ -290,10 +309,12 @@ internal sealed partial class BrowserWindow
     private void SendState()
     {
         if (!ready || closing || active == null) return;
+        if (fullscreenTab != null && !CanExpand(fullscreenTab)) RestoreSite();
         var core = active.View?.CoreWebView2;
         var state = new
         {
             windowId,
+            fullscreen = fullscreenTab != null,
             protection = new {
                 strict = data.StrictProtection, runtimeVersion, restartSuggested,
                 host = active.AtHome ? "" : Domain(active.Address), notice = active.Notice,
@@ -309,6 +330,7 @@ internal sealed partial class BrowserWindow
                 host = dialog == "finder" && !tab.AtHome ? tab.Address?.Host : null,
                 home = tab.AtHome,
                 loaded = tab.View?.CoreWebView2 != null,
+                audible = tab.View?.CoreWebView2?.IsDocumentPlayingAudio == true,
                 asleep = tab.View?.CoreWebView2?.IsSuspended == true,
                 loading = tab.Loading && !tab.AtHome
             }),

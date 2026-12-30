@@ -10,6 +10,7 @@ internal sealed class BrowserData
 {
     public string Theme { get; set; } = "kyoto";
     public int SleepSeconds { get; set; } = 120;
+    public int LastSleepSeconds { get; set; } = 120;
     public bool LowMemory { get; set; }
     public bool Eco { get; set; }
     public int SleepDelay() => Eco ? 45 : SleepSeconds;
@@ -56,6 +57,8 @@ internal sealed class BrowserData
         if (data.AwakeLimit is not (0 or 1 or 3 or 5 or 10)) data.AwakeLimit = 0;
         if (!IsTheme(data.Theme)) data.Theme = "kyoto";
         if (data.SleepSeconds != 0 && (data.SleepSeconds < 15 || data.SleepSeconds > 3600)) data.SleepSeconds = 120;
+        if (data.LastSleepSeconds < 15 || data.LastSleepSeconds > 3600) data.LastSleepSeconds = 120;
+        if (data.SleepSeconds > 0) data.LastSleepSeconds = data.SleepSeconds;
         if (data.SearchEngine is not ("google" or "bing" or "duckduckgo" or "yandex")) data.SearchEngine = "google";
         if (data.GoogleBrowser is not ("default" or "chrome" or "edge")) data.GoogleBrowser = "default";
         data.Session = (data.Session ?? new List<string>()).Select(url => WebAddress.Parse(url)?.AbsoluteUri).Take(BrowserWindow.TabLimit).ToList();

@@ -214,6 +214,12 @@ svg:not(.symbols) { width: 20px; height: 20px; fill: none; stroke: currentColor;
 .panel-heading h1, .status-card h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -.025em; }
 .panel-page h2 { font-size: 16px; margin: 20px 0 10px; font-weight: 650; }
 .option-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mode-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#mode-status {font-size:12px;padding:5px 10px;color:var(--accent);border:1px solid var(--line);border-radius:16px}
+#sleep-hint {margin:8px 0;color:var(--muted);font-size:12px}
+.toast {pointer-events:none}
+.setting:has(.switch:not(:disabled)), .switch:not(:disabled) {cursor:pointer}
+.switch:disabled {opacity:.55;cursor:not-allowed}
 .hz-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;color:var(--accent);font-size:13px;font-weight:600;white-space:pre-wrap}
 .hz-summary button {flex-shrink:0}
 .mode { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-height: 125px; padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: 11px; text-align: left; background: var(--surface); }

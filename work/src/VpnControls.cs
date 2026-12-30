@@ -52,7 +52,11 @@ internal sealed partial class BrowserWindow
 
     private static void ResetWebViews()
     {
-        foreach (var window in windows) window.viewport.Visible = false;
+        foreach (var window in windows)
+        {
+            window.RestoreSite();
+            window.viewport.Visible = false;
+        }
         foreach (var tab in windows.SelectMany(w => w.tabs))
         {
             tab.Popup?.Answer(false);

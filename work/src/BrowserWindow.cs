@@ -62,6 +62,9 @@ internal sealed partial class BrowserWindow : Form
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Controls.Add(shell);
         Controls.Add(viewport);
+        viewport.Controls.Add(fullscreenHint);
+        fullscreenTimer.Tick += (_, _) => { fullscreenTimer.Stop(); fullscreenHint.Visible = false; };
+        fullscreenHint.Click += (_, _) => RestoreSite();
         viewport.BringToFront();
 
         saveTimer.Tick += (_, _) => Save();
@@ -206,6 +209,7 @@ internal sealed partial class BrowserWindow : Form
     {
         int index = tabs.IndexOf(tab);
         if (index < 0) return;
+        if (fullscreenTab == tab) RestoreSite();
         if (manual && data.KeepHistory && !historyUnreadable && !switching && !WaitingForVpn
             && !tab.AtHome && CanLog(tab.Address))
         {
@@ -307,6 +311,19 @@ internal sealed partial class BrowserWindow : Form
 
     private void SiteKeyDown(BrowserTab tab, KeyEventArgs e)
     {
+        // Defer WebView calls until the native accelerator callback has returned.
+        if (active == tab && !closing && (e.KeyData == Keys.F11 || (e.KeyData == Keys.Escape && fullscreenTab != null)))
+        {
+            bool exit = fullscreenTab != null;
+            e.SuppressKeyPress = true;
+            BeginInvoke(new Action(() =>
+            {
+                if (closing || active != tab) return;
+                if (exit) RestoreSite();
+                else ExpandSite(tab);
+            }));
+            return;
+        }
         if (active == tab && !closing && HandleTabShortcut(e.KeyData))
             e.SuppressKeyPress = true;
     }
@@ -317,11 +334,16 @@ internal sealed partial class BrowserWindow : Form
         core.Settings.AreHostObjectsAllowed = false;
         core.Settings.IsWebMessageEnabled = false;
         ProtectSite(tab, core);
+        core.ContainsFullScreenElementChanged += (_, _) => tab.Window.PlayerChanged(tab, core);
         core.IsDefaultDownloadDialogOpenChanged += (_, _) =>
         {
             if (tab.Window.active == tab && tab.View?.CoreWebView2 == core) tab.Window.SendState();
         };
         core.Settings.IsStatusBarEnabled = true;
+        core.IsDocumentPlayingAudioChanged += (_, _) =>
+        {
+            if (!tab.Window.closing && tab.View?.CoreWebView2 == core) tab.Window.SendState();
+        };
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Image, CoreWebView2WebResourceRequestSourceKinds.All);
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Font, CoreWebView2WebResourceRequestSourceKinds.All);
         core.WebResourceRequested += (_, args) =>
@@ -447,6 +469,7 @@ internal sealed partial class BrowserWindow : Form
 
     private void StartingNavigation(BrowserTab tab, CoreWebView2NavigationStartingEventArgs args)
     {
+        if (fullscreenTab == tab) RestoreSite();
         tab.Popup?.Answer(false);
         tab.Download?.Finish(false);
         var uri = WebAddress.Parse(args.Uri);
@@ -542,14 +565,19 @@ internal sealed partial class BrowserWindow : Form
 
     private void PlaceViewport()
     {
-        viewport.Bounds = new Rectangle(0, chromeHeight, ClientSize.Width, Math.Max(0, ClientSize.Height - chromeHeight));
+        int top = fullscreenTab == null ? chromeHeight : 0;
+        viewport.Bounds = new Rectangle(0, top, ClientSize.Width, Math.Max(0, ClientSize.Height - top));
+        int width = Math.Max(1, Math.Min(ClientSize.Width - 32, 550 * DeviceDpi / 96));
+        fullscreenHint.Bounds = new Rectangle((ClientSize.Width - width) / 2, 20, width, 40 * DeviceDpi / 96);
     }
 
     private void UpdateDisplay()
     {
         if (closing) return;
+        if (fullscreenTab != null && !CanExpand(fullscreenTab)) RestoreSite();
         PlaceViewport();
         bool showSite = active != null && !active.AtHome && active.Error == null && dialog == null && active.View?.CoreWebView2 != null;
+        bool enteringSite = showSite && !active.View.Visible;
         foreach (var tab in tabs)
         {
             if (tab.View != null) tab.View.Visible = showSite && tab == active;
@@ -558,6 +586,7 @@ internal sealed partial class BrowserWindow : Form
         if (showSite)
         {
             viewport.BringToFront();
+            if (enteringSite) active.View.Focus();
             if (!active.Loading) ApplySiteEffects(active);
         }
         SendState();
@@ -610,7 +639,7 @@ internal sealed partial class BrowserWindow : Form
             {
                 if (data.SleepDelay() == 0 && core.IsSuspended) core.Resume();
                 if (!core.IsSuspended)
-                    core.MemoryUsageTargetLevel = tab != active && !core.IsDocumentPlayingAudio && (data.Eco || data.SleepDelay() == 0 && data.LowMemory)
+                    core.MemoryUsageTargetLevel = tab != active && !core.IsDocumentPlayingAudio && !(tab.Pinned && data.KeepPinsAwake) && (data.Eco || data.SleepDelay() == 0 && data.LowMemory)
                         ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal;
             }
             catch (Exception ex) when (ex is NotImplementedException or COMException) { }
@@ -653,6 +682,7 @@ internal sealed partial class BrowserWindow : Form
             return;
         }
         closing = true;
+        fullscreenTimer.Dispose();
         foreach (var tab in tabs)
         {
             tab.Popup?.Answer(false);
