@@ -9,6 +9,7 @@ const root = document.documentElement;
 const svgNs = "http://www.w3.org/2000/svg";
 let state;
 let previousTabMarkup;
+let revealAudio = false;
 let previousBookmarkMarkup;
 let toastTimeout;
 let reportedHeight = 0;
@@ -36,7 +37,7 @@ function button(className, action, value) {
 }
 
 function renderTabs(next) {
-  const markup = JSON.stringify([next.active, next.tabs]);
+  const markup = JSON.stringify([next.active, next.tabs, next.prefs.MuteSites]);
   if (markup === previousTabMarkup) return;
   previousTabMarkup = markup;
   const inFocus = tablist.contains(document.activeElement) ? document.activeElement : null;
@@ -69,6 +70,16 @@ function renderTabs(next) {
     close.title = "Закрыть вкладку";
     close.append(icon("close"));
     wrapper.append(tabButton);
+    if (!tab.home && (tab.audible || tab.muted || active)) {
+      const sound = button("button-icon tab-sound", "muteTab", tab.id);
+      sound.append(icon(tab.silent ? "muted" : "speaker"));
+      const soundLabel = next.prefs.MuteSites ? "Настроить общий звук" :
+        tab.muted ? "Включить звук вкладки" : tab.silent ? "Перейти к вкладке, чтобы услышать звук" : "Выключить звук вкладки";
+      sound.title = soundLabel;
+      sound.setAttribute("aria-label", soundLabel);
+      sound.classList.toggle("playing", tab.audible && !tab.silent);
+      wrapper.append(sound);
+    }
     if (!tab.pinned) wrapper.append(close);
     else tabButton.setAttribute("aria-label", "Закреплена · " + tab.name);
     fragment.append(wrapper);
@@ -320,13 +331,34 @@ function renderExtras(next) {
     control.checked = control.disabled || next.prefs[name];
   }
   if (next.dialog === "settings") {
-    const {name, http, https} = next.browserDefault;
+    const {name, http, https, httpName, httpsName} = next.browserDefault;
     const chosen = http && https;
-    element("default-status").textContent = chosen ? name + " открывает ссылки HTTP и HTTPS" :
-      (http || https) ? name + " открывает только " + (http ? "HTTP" : "HTTPS") : "Ссылки из других приложений";
-    element("default-info").textContent = chosen ? "Если переместишь папку браузера, выбери его повторно." :
-      "Сначала распакуй браузер в постоянную папку. Кнопка зарегистрирует " + name + " для твоего профиля Windows. В параметрах системы выбери его для HTTP и HTTPS.";
-    element("default-browser").textContent = chosen ? "Параметры Windows" : "Сделать основным";
+    element("default-status").textContent = chosen ? name + " установлен по умолчанию" :
+      (http || https) ? "Осталось выбрать " + name + " для " + (http ? "HTTPS" : "HTTP") : "Ссылки из других приложений";
+    for (const [kind, enabled, owner] of [["https",https,httpsName],["http",http,httpName]]) {
+      const chip = element("protocol-" + kind);
+      chip.classList.toggle("assigned", enabled);
+      chip.textContent = kind.toUpperCase() + " · " + owner;
+      chip.title = chip.textContent;
+    }
+    element("default-info").textContent = chosen ? "Если переместишь папку браузера, повтори регистрацию." :
+      "Запусти браузер из постоянной папки. Нажми «Сделать основным» и выбери " + name + " в Windows.";
+    element("default-browser").textContent = chosen ? "Обновить регистрацию" : "Сделать основным";
+    const current = next.tabs.find(t => t.id === next.active);
+    const pin = element("pin-current"), sound = element("sound-current");
+    pin.querySelector("span").textContent = current.pinned ? "Открепить" : "Закрепить";
+    pin.setAttribute("aria-pressed",current.pinned);
+    sound.hidden = current.home;
+    const audioLabel = next.prefs.MuteSites ? "Включить общий звук" : current.muted ? "Включить звук" : "Заглушить";
+    sound.querySelector("span").textContent = audioLabel;
+    sound.querySelector("use").setAttribute("href",current.silent ? "#i-muted" : "#i-speaker");
+    sound.setAttribute("aria-pressed",current.silent);
+    sound.title = next.prefs.MuteSites ? "Вернуть общий звук для всех окон" : "Ctrl+M";
+    element("copy-current").hidden = !current.canDuplicate || current.home;
+    element("active-title").textContent = current.name;
+    const summary = ["Текущая", current.pinned ? (next.prefs.LockPins ? "Защищена" : "Закреплена") : "",
+      current.home ? "" : current.silent ? "Без звука" : current.audible ? "Играет звук" : "Звук включён"];
+    element("active-meta").textContent = summary.filter(Boolean).join(" · ");
   }
   if (next.dialog !== "transfers") return;
   const list = element("transfer-list");
@@ -411,6 +443,12 @@ function render(next) {
     element("subscription-confirm").hidden = true;
   }
   if (state?.dialog !== next.dialog || changedTab) window.scrollTo(0, 0);
+  if (revealAudio && next.dialog === "settings") {
+    revealAudio = false;
+    const toggle = document.querySelector("input[data-option=MuteSites]");
+    toggle.scrollIntoView({block:"center"});
+    toggle.focus({preventScroll:true});
+  }
   state = next;
 
   if (next.message) {
@@ -445,7 +483,20 @@ document.addEventListener("click", event => {
   if (!control || control.disabled) return;
   let value = control.dataset.value;
   if (control.id === "downloads" && event.detail && closeDownloads) value = "close";
-  if (["close", "select", "reopen"].includes(control.dataset.action)) value = Number(value);
+  if (control.id === "sound-current" && state?.prefs.MuteSites) {
+    bridge.postMessage({ action:"option",name:"MuteSites",value:false });
+    return;
+  }
+  if (control.classList.contains("tab-sound") && state?.prefs.MuteSites) {
+    revealAudio = true;
+    send("panel", "settings");
+    return;
+  }
+  if (control.dataset.action === "go" && control.closest(".shortcuts")) {
+    send("homeSearch",value);
+    return;
+  }
+  if (["close", "select", "reopen", "muteTab"].includes(control.dataset.action) && value) value = Number(value);
   if (control.dataset.action === "panel" && state?.dialog === value) value = undefined;
   send(control.dataset.action, value);
 });
@@ -518,6 +569,11 @@ document.addEventListener("keydown", event => {
   if (event.ctrlKey && !event.altKey && !event.shiftKey && event.code === "KeyN") {
     event.preventDefault();
     if (!event.repeat) send("newWindow");
+    return;
+  }
+  if (event.ctrlKey && !event.altKey && ((event.shiftKey && event.code === "KeyK") || (!event.shiftKey && event.code === "KeyM"))) {
+    event.preventDefault();
+    if (!event.repeat) send(event.shiftKey ? "duplicate" : "muteTab");
     return;
   }
   if (event.ctrlKey && !event.altKey && event.shiftKey && event.code === "KeyP") {

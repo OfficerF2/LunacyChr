@@ -19,6 +19,9 @@
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M14 3l7 7-2 2-1.5-.5-4 4L13 19l-8-8 3.5-.5 4-4L12 5zM9 15l-6 6"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5M3.3 10a9 9 0 1 1 1.1 6.8M12 7v5l3.5 2"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7"/></symbol>
@@ -266,20 +269,42 @@
       <section id="settings" class="panel-page" hidden>
         <div class="panel-heading"><span class="panel-icon"><svg><use href="#i-settings"/></svg></span><h1>Настройки</h1></div>
         <button class="secondary" data-action="panel" data-value="security"><svg><use href="#i-shield"/></svg>Защита сайтов и загрузок</button>
-        <h2>Браузер по умолчанию</h2>
-        <div class="setting-list">
+        <h2 class="mode-heading">Браузер по умолчанию <button id="check-default" data-action="checkDefault" class="minor-action"><svg><use href="#i-reload"/></svg>Проверить</button></h2>
+        <div class="setting-list default-card">
           <div class="setting default-setting">
-            <span><strong id="default-status"></strong><small id="default-info"></small></span>
-            <button id="default-browser" class="primary" data-action="defaultBrowser">Сделать основным</button>
+            <span>
+              <strong id="default-status" role="status"></strong>
+              <span class="protocols"><span id="protocol-https"></span><span id="protocol-http"></span></span>
+              <small id="default-info"></small>
+            </span>
+            <div class="default-actions">
+              <button id="default-browser" class="primary" data-action="defaultBrowser">Сделать основным</button>
+              <button id="system-defaults" class="minor-action" data-action="windowsDefaults">Параметры Windows ↗</button>
+            </div>
           </div>
+          <label class="setting"><span><strong>Внешние ссылки в новом окне</strong><small>Для ссылок из других приложений. Если выключено, откроется вкладка.</small></span><input type="checkbox" class="switch" data-option="ExternalWindow"></label>
         </div>
-        <h2>Вкладки и звук</h2>
-        <div class="setting-list">
-          <label class="setting"><span><strong>Кнопка «Домой» открывает новую вкладку</strong><small>Логотип LunacyChr всегда открывает главную отдельно.</small></span><input type="checkbox" class="switch" data-option="HomeNewTab"></label>
-          <label class="setting"><span><strong>Поиск с главной в новой вкладке</strong><small>Сохраняет главную при вводе запроса или адреса в центральной строке.</small></span><input type="checkbox" class="switch" data-option="SearchNewTab"></label>
-          <label class="setting"><span><strong>Спрашивать перед закрытием окна</strong><small>Если открыто несколько вкладок, браузер попросит подтверждение.</small></span><input type="checkbox" class="switch" data-option="ConfirmClose"></label>
-          <label class="setting"><span><strong>Не усыплять закреплённые вкладки</strong><small>Они продолжат работать в фоне и могут потреблять больше памяти.</small></span><input type="checkbox" class="switch" data-option="KeepPinsAwake"></label>
-          <label class="setting"><span><strong>Отключить звук сайтов</strong><small>Действует на открытые и новые вкладки во всех окнах LunacyChr.</small></span><input type="checkbox" class="switch" data-option="MuteSites"></label>
+        <h2 class="mode-heading">Вкладки и звук <button class="minor-action" data-action="panel" data-value="finder"><svg><use href="#i-search"/></svg>Все вкладки</button></h2>
+        <div id="tab-controls" class="setting-list">
+          <div class="tab-tools">
+            <span class="tab-info"><strong id="active-title" dir="auto"></strong><small id="active-meta"></small></span>
+            <div class="actions">
+              <button class="secondary" id="pin-current" data-action="pin" title="Ctrl+Shift+P"><svg><use href="#i-pin"/></svg><span></span></button>
+              <button class="secondary" id="sound-current" data-action="muteTab" title="Ctrl+M"><svg><use href="#i-speaker"/></svg><span></span></button>
+              <button class="secondary" id="copy-current" data-action="duplicate" title="Ctrl+Shift+K"><svg><use href="#i-copy"/></svg>Дублировать</button>
+            </div>
+          </div>
+          <div class="tab-options">
+          <label class="setting"><span><strong>«Домой» в новой вкладке</strong><small>Домик сохраняет текущий сайт. Логотип всегда открывает главную отдельно.</small></span><input type="checkbox" class="switch" data-option="HomeNewTab"></label>
+          <label class="setting"><span><strong>Поиск и ярлыки в новой вкладке</strong><small>Для центральной строки и сайтов на главной.</small></span><input type="checkbox" class="switch" data-option="SearchNewTab"></label>
+          <label class="setting"><span><strong>Новые вкладки рядом</strong><small>Открывать справа от текущей, после закреплённых.</small></span><input type="checkbox" class="switch" data-option="OpenAdjacent"></label>
+          <label class="setting"><span><strong>Возврат к предыдущей</strong><small>После закрытия вкладки вернуться к той, которую смотрел до неё.</small></span><input type="checkbox" class="switch" data-option="ReturnPrevious"></label>
+          <label class="setting"><span><strong>Подтверждать закрытие окна</strong><small>Спрашивать, если в окне больше одной вкладки.</small></span><input type="checkbox" class="switch" data-option="ConfirmClose"></label>
+          <label class="setting"><span><strong>Защитить закреплённые</strong><small>Сначала открепи вкладку, чтобы закрыть её.</small></span><input type="checkbox" class="switch" data-option="LockPins"></label>
+          <label class="setting"><span><strong>Не усыплять закреплённые</strong><small>Пробуждает спящие закреплённые сайты и исключает их из сна.</small></span><input type="checkbox" class="switch" data-option="KeepPinsAwake"></label>
+          <label class="setting"><span><strong>Звук только активной вкладки</strong><small>Заглушать фоновые вкладки в каждом окне.</small></span><input type="checkbox" class="switch" data-option="MuteBackground"></label>
+          </div>
+          <label class="setting"><span><strong>Выключить весь звук</strong><small>Заглушить все сайты. Личные настройки звука вкладок сохранятся до их закрытия.</small></span><input type="checkbox" class="switch" data-option="MuteSites"></label>
         </div>
         <h2 class="mode-heading">Производительность <span id="mode-status" role="status"></span></h2>
         <label class="setting hz-eco"><span><strong>Экорежим</strong><small>Оставляет до одной тихой вкладки в фоне на 45 секунд, снижает расход памяти в фоне и выключает эффекты. Выбор другого режима или включение анимаций отключит экорежим.</small></span><input id="eco" class="switch" type="checkbox" data-change="eco"></label>

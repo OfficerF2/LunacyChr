@@ -69,7 +69,7 @@ internal sealed partial class BrowserWindow
         // This requests SmartScreen. A Windows policy can still override the request.
         core.Settings.IsReputationCheckingRequired = true;
         ConfigurePrivacy(core);
-        core.IsMuted = data.MuteSites;
+        core.IsMuted = tab.Window.ShouldMute(tab);
         core.ServerCertificateErrorDetected += (_, e) =>
         {
             e.Action = CoreWebView2ServerCertificateErrorAction.Cancel;

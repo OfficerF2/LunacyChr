@@ -32,7 +32,7 @@ internal sealed partial class BrowserWindow
         if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
         window.Activate();
         if (link == null) return;
-        if (window.tabs.Count >= TabLimit) window.OpenWindow(address: link);
+        if (data.ExternalWindow || window.tabs.Count >= TabLimit) window.OpenWindow(address: link);
         else window.AddTab(link, true);
     }
 
@@ -156,7 +156,7 @@ internal sealed partial class BrowserWindow
             if (fresh) AddTab(null, true);
             else Close();
         }
-        else if (active == tab) SelectTab(tabs[Math.Min(index, tabs.Count - 1)]);
+        else if (active == tab) SelectTab(AfterClose(index));
         else UpdateDisplay();
 
         if (other.WindowState == FormWindowState.Minimized) other.WindowState = FormWindowState.Normal;
@@ -200,6 +200,9 @@ internal sealed partial class BrowserWindow
             item.Click += (_, _) => BeginInvoke(action);
         }
         Item((tab.Pinned ? "Открепить вкладку" : "Закрепить вкладку") + "    Ctrl+Shift+P", () => TogglePin(tab));
+        if (!tab.AtHome) Item(tab.Muted ? "Вернуть звук вкладки" : "Выключить звук вкладки", () => ToggleMute(tab));
+        if (CanDuplicate(tab)) Item("Дублировать вкладку    Ctrl+Shift+K", () => DuplicateTab(tab));
+        menu.Items.Add(new ToolStripSeparator());
         Item("Перенести в новое окно    Ctrl+Shift+M", () => OpenWindow(tab));
         if (Screen.FromControl(this).WorkingArea.Width >= MinimumSize.Width * 2)
             Item("Разместить два окна рядом", () => OpenWindow(tab, beside: true));
@@ -210,7 +213,7 @@ internal sealed partial class BrowserWindow
         }
         menu.Items.Add(new ToolStripSeparator());
         Item("Новое пустое окно    Ctrl+N", () => OpenWindow());
-        Item("Закрыть вкладку", () => CloseTab(tab));
+        if (!tab.Pinned || !data.LockPins) Item("Закрыть вкладку", () => CloseTab(tab));
         menu.Closed += (_, _) => BeginInvoke(new Action(menu.Dispose));
         menu.Show(Cursor.Position);
     }

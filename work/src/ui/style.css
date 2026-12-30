@@ -286,7 +286,7 @@ svg:not(.symbols) { width: 20px; height: 20px; fill: none; stroke: currentColor;
   .tabbar, .toolbar { padding-left: 8px; padding-right: 8px; }
   .toolbar { gap: 4px; }
   .toolbar-group .button-icon { width: 28px; }
-  .toolbar-home { display: none; }
+  .toolbar-group .toolbar-home { display: inline-flex; align-items:center; justify-content:center; }
   .profile-button { min-width: 0; margin-left: 1px; padding: 3px 4px; }
   #profile-label { display: none; }
   .dashboard, .panel-inner { width: calc(100% - 26px); }
@@ -300,3 +300,45 @@ svg:not(.symbols) { width: 20px; height: 20px; fill: none; stroke: currentColor;
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 [data-animations="off"] *, [data-animations="off"] *::before, [data-animations="off"] *::after { animation: none !important; transition: none !important; }
+
+.tab-sound { width:22px; height:23px; border-radius:6px; margin-right:2px; color:var(--muted) }
+.tab-sound svg {width:14px;height:14px}
+.tab-sound.playing,.tab-sound:hover {color:var(--accent)}
+.tab-item.pinned .tab-sound {margin-right:5px}
+.tab-item:has(.tab-sound) .tab svg {flex:none}
+.tab-item:has(.tab-sound) .tab {gap:5px;padding-left:7px}
+.minor-action {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 7px;font-size:12px;line-height:1.5;font-weight:600;background:transparent;color:var(--accent);border:0;border-radius:7px}
+.minor-action:hover {background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.minor-action svg {width:15px;height:15px}
+.default-setting {gap:20px;padding:16px}
+.default-setting>span {min-width:0}
+.default-actions {display:grid;gap:4px;flex:none}
+.protocols {display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.protocols span {max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding:4px 9px;border-radius:7px;background:#0002;border:1px solid var(--line);font-size:12px}
+.protocols .assigned {color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.protocols .assigned::before {content:"✓ ";font-weight:bold}
+.tab-tools {display:flex;align-items:center;justify-content:space-between;padding:14px;gap:14px;min-width:0;background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:11px 11px 0 0}
+.tab-tools .actions {flex:none}
+.tab-tools .secondary {padding:7px 10px;font-size:12px}
+.tab-tools .secondary[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+.tab-info {display:grid;min-width:0;gap:4px}
+.tab-info strong {font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tab-info small {color:var(--muted);font-size:12px}
+.tab-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tab-options .setting,#tab-controls>.setting {border-top:1px solid var(--line);gap:14px;cursor:pointer}
+.tab-options .setting:nth-child(odd) {border-right:1px solid var(--line)}
+.tab-options .setting:hover,#tab-controls>.setting:hover {background:#ffffff06}
+#tab-controls,.default-card {grid-template-columns:minmax(0,1fr)}
+@media(max-width:780px){
+  .tab-options {grid-template-columns:1fr}
+  .tab-options .setting:nth-child(odd) {border-right:none}
+  .tab-tools {flex-direction:column;align-items:stretch}
+  .tab-tools .actions {gap:5px}
+  .tab-tools .secondary {padding:7px 8px}
+}
+@media(max-width:640px){
+  .default-setting {flex-direction:column;align-items:stretch;gap:10px}
+  .default-actions {display:flex;flex-wrap:wrap;gap:8px}
+  .toolbar-group .button-icon {width:25px}
+  .toolbar .omnibox {gap:3px}
+}

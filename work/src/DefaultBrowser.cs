@@ -36,6 +36,17 @@ internal static class DefaultBrowser
             Application.ExecutablePath.Equals(path.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
+    internal static string Owner(string protocol)
+    {
+        var value = new StringBuilder(512);
+        uint size = (uint)value.Capacity;
+        // ASSOCSTR_FRIENDLYAPPNAME for the effective per-user protocol association.
+        if (AssocQueryString(0x1000, 4, protocol, "open", value, ref size) != 0 || value.Length == 0)
+            return "Не определено";
+        string title = value.ToString();
+        return title.IndexOfAny(new[] { '\\', '/' }) >= 0 ? "Другое приложение" : title;
+    }
+
     internal static void Registration(string path, Action<string,string,string> set)
     {
         string exe = "\"" + path + "\"";
@@ -72,13 +83,21 @@ internal static class DefaultBrowser
         {
             return "Windows не разрешила зарегистрировать браузер для этого пользователя.";
         }
+        return OpenSettings(true);
+    }
+
+    internal static string OpenSettings(bool direct)
+    {
         try
         {
-            Process.Start(new ProcessStartInfo("ms-settings:defaultapps?registeredAppUser=" + Uri.EscapeDataString(Name)) { UseShellExecute = true })?.Dispose();
+            string link = "ms-settings:defaultapps";
+            if (direct) link += "?registeredAppUser=" + Uri.EscapeDataString(Name);
+            Process.Start(new ProcessStartInfo(link) { UseShellExecute = true })?.Dispose();
             return "В параметрах Windows выбери " + Name + " для HTTP и HTTPS.";
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
+            if (direct) return OpenSettings(false);
             return "Открой «Приложения по умолчанию» в Windows и выбери " + Name + " для HTTP и HTTPS.";
         }
     }

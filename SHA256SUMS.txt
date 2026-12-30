@@ -23,3 +23,5 @@ b2de35e58114be1bc98fae20c121c7fec6b41316a7280c6c681ee9ba9a8939a7  LunacyChr-2.5-
 7d9bafd6e2ee4996d3afaa2ab0d139eca340643b70cf0a170db2040862b57816  LunacyChr-2.5.zip
 59e44265bf133d0185b8aa813e8509af92780c17a1652b5acfab25f80268df87  LunacyChr-macOS-2.2.2-Apple-Silicon.zip
 ef73bf0138be1fd7cfbeef325425b24b39359e661107ed068cef9a3b9553f85a  LunacyChr-macOS-2.2.2-Intel.zip
+0b39c91bc9dff88530ad7fa8906ba995c1e39de56202b4de17dc3fb378bca09e  LunacyChr-2.6-Clean.zip
+2f460a061d12643d0281519c7e1b3deebf230ab4e496a0cf89953958d3a6f56c  LunacyChr-2.6.zip

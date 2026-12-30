@@ -29,6 +29,11 @@ internal sealed class BrowserData
     public bool HomeNewTab { get; set; }
     public bool SearchNewTab { get; set; }
     public bool KeepPinsAwake { get; set; }
+    public bool MuteBackground { get; set; }
+    public bool OpenAdjacent { get; set; }
+    public bool ReturnPrevious { get; set; }
+    public bool LockPins { get; set; }
+    public bool ExternalWindow { get; set; }
     public int AwakeLimit { get; set; }
     public bool Animations { get; set; } = true;
     public bool RestoreTabs { get; set; } = true;

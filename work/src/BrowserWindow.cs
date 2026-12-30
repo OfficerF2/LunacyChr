@@ -36,6 +36,7 @@ internal sealed partial class BrowserWindow : Form
     private string dialog;
     private string message;
     private static int nextTabId;
+    private static long selectionOrder;
     private int chromeHeight = 99;
     private bool ready;
     private bool closing;
@@ -131,7 +132,7 @@ internal sealed partial class BrowserWindow : Form
                     restored.Restored = !restored.AtHome;
                 }
             }
-            if (startupWindow && pendingLinks.Count > 0 && tabs.Count < TabLimit)
+            if (startupWindow && pendingLinks.Count > 0 && tabs.Count < TabLimit && (!data.ExternalWindow || tabs.Count == 0))
                 initialLink = pendingLinks.Dequeue();
             var launchTab = initialLink != null ? AddTab(initialLink, false) : null;
             initialLink = null;
@@ -160,7 +161,10 @@ internal sealed partial class BrowserWindow : Form
             return null;
         }
         var tab = new BrowserTab(++nextTabId, address) { Window = this };
-        tabs.Add(tab);
+        // When restoring, active is null and the saved order must stay intact.
+        int position = data.OpenAdjacent && active != null && tabs.Contains(active)
+            ? Math.Max(tabs.Count(t => t.Pinned), tabs.IndexOf(active) + 1) : tabs.Count;
+        tabs.Insert(position, tab);
         if (select) SelectTab(tab);
         else ScheduleSave();
         return tab;
@@ -171,6 +175,7 @@ internal sealed partial class BrowserWindow : Form
         if (tab == null) return;
         if (active != null && active != tab) active.LastHidden = DateTime.UtcNow;
         active = tab;
+        tab.LastSelected = ++selectionOrder;
         dialog = null;
         if (tab.View?.CoreWebView2 is CoreWebView2 core && core.IsSuspended) core.Resume();
         ApplyMemoryPolicy();
@@ -186,6 +191,7 @@ internal sealed partial class BrowserWindow : Form
         if (tab.Pinned && data.KeepPinsAwake && tab.View?.CoreWebView2?.IsSuspended == true)
             tab.View.CoreWebView2.Resume();
         tabs.Insert(tabs.Count(t => t.Pinned), tab);
+        ApplyMemoryPolicy();
         ScheduleSave();
         SendState();
     }
@@ -209,6 +215,11 @@ internal sealed partial class BrowserWindow : Form
     {
         int index = tabs.IndexOf(tab);
         if (index < 0) return;
+        if (manual && data.LockPins && tab.Pinned)
+        {
+            Notify("Вкладка защищена. Для закрытия сначала открепи её.");
+            return;
+        }
         if (fullscreenTab == tab) RestoreSite();
         if (manual && data.KeepHistory && !historyUnreadable && !switching && !WaitingForVpn
             && !tab.AtHome && CanLog(tab.Address))
@@ -228,7 +239,7 @@ internal sealed partial class BrowserWindow : Form
             return;
         }
         if (tabs.Count == 0) AddTab(null, true);
-        else if (active == tab) SelectTab(tabs[Math.Min(index, tabs.Count - 1)]);
+        else if (active == tab) SelectTab(AfterClose(index));
         else UpdateDisplay();
         ScheduleSave();
     }
@@ -312,6 +323,14 @@ internal sealed partial class BrowserWindow : Form
     private void SiteKeyDown(BrowserTab tab, KeyEventArgs e)
     {
         // Defer WebView calls until the native accelerator callback has returned.
+        if (active == tab && !closing && (e.KeyData == (Keys.Control | Keys.M) ||
+            e.KeyData == (Keys.Control | Keys.Shift | Keys.K)))
+        {
+            var shortcut = e.KeyData;
+            e.SuppressKeyPress = true;
+            BeginInvoke(new Action(() => { if (!closing && active == tab) HandleTabShortcut(shortcut); }));
+            return;
+        }
         if (active == tab && !closing && (e.KeyData == Keys.F11 || (e.KeyData == Keys.Escape && fullscreenTab != null)))
         {
             bool exit = fullscreenTab != null;
@@ -574,6 +593,7 @@ internal sealed partial class BrowserWindow : Form
     private void UpdateDisplay()
     {
         if (closing) return;
+        if (data.MuteBackground) ApplyAudio();
         if (fullscreenTab != null && !CanExpand(fullscreenTab)) RestoreSite();
         PlaceViewport();
         bool showSite = active != null && !active.AtHome && active.Error == null && dialog == null && active.View?.CoreWebView2 != null;
@@ -724,6 +744,8 @@ internal sealed partial class BrowserWindow : Form
         public string Title { get; set; }
         public string VisitId { get; set; }
         public bool Pinned { get; set; }
+        public bool Muted { get; set; }
+        public long LastSelected { get; set; }
         public bool Restored { get; set; }
         public bool HasDocument { get; set; }
         public string Error { get; set; }

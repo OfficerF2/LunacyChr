@@ -26,6 +26,15 @@ internal sealed partial class BrowserWindow
             case "defaultBrowser" when dialog == "settings":
                 Notify(DefaultBrowser.Choose());
                 break;
+            case "windowsDefaults" when dialog == "settings":
+                Notify(DefaultBrowser.OpenSettings(false));
+                break;
+            case "checkDefault" when dialog == "settings":
+                CheckDefaultBrowser();
+                Notify(httpDefault && httpsDefault ? "LunacyChr открывает оба типа ссылок." : "Проверено. Текущие приложения показаны рядом с HTTP и HTTPS.");
+                break;
+            case "muteTab": ToggleMute(number == 0 ? active : tabs.Find(t => t.Id == number)); break;
+            case "duplicate": DuplicateTab(number == 0 ? active : tabs.Find(t => t.Id == number)); break;
             case "option" when dialog is "settings" or "security":
                 if (command["value"]?.Type == JTokenType.Boolean) ChangeOption(command.Value<string>("name"), enabled);
                 break;
@@ -276,6 +285,8 @@ internal sealed partial class BrowserWindow
             case Keys.Control | Keys.H: ShowPanel(dialog == "history" ? null : "history"); return true;
             case Keys.Control | Keys.Shift | Keys.A: ShowPanel(dialog == "finder" ? null : "finder"); return true;
             case Keys.Control | Keys.Shift | Keys.P: TogglePin(active); return true;
+            case Keys.Control | Keys.Shift | Keys.K: DuplicateTab(active); return true;
+            case Keys.Control | Keys.M when !active.AtHome: ToggleMute(active); return true;
             case Keys.Control | Keys.Shift | Keys.T: ReopenTab(); return true;
             case Keys.Control | Keys.Tab: CycleTab(1); return true;
             case Keys.Control | Keys.Shift | Keys.Tab: CycleTab(-1); return true;
@@ -331,6 +342,9 @@ internal sealed partial class BrowserWindow
                 home = tab.AtHome,
                 loaded = tab.View?.CoreWebView2 != null,
                 audible = tab.View?.CoreWebView2?.IsDocumentPlayingAudio == true,
+                muted = tab.Muted,
+                silent = tab.View?.CoreWebView2?.IsMuted ?? ShouldMute(tab),
+                canDuplicate = CanDuplicate(tab),
                 asleep = tab.View?.CoreWebView2?.IsSuspended == true,
                 loading = tab.Loading && !tab.AtHome
             }),
@@ -341,7 +355,7 @@ internal sealed partial class BrowserWindow
             web = !active.AtHome && active.Error == null && core != null,
             downloadsOpen = dialog == "transfers" || core?.IsDefaultDownloadDialogOpen == true,
             downloads = dialog == "transfers" ? transfers : null,
-            browserDefault = new { name = DefaultBrowser.Name, http = httpDefault, https = httpsDefault },
+            browserDefault = new { name = DefaultBrowser.Name, http = httpDefault, https = httpsDefault, httpName, httpsName },
             waitingForVpn = WaitingForVpn || switching,
             error = active.AtHome ? null : active.Error,
             canBookmark = !active.AtHome && WebAddress.CanPersist(active.Address),
@@ -355,7 +369,8 @@ internal sealed partial class BrowserWindow
             vpn = VpnState(),
             prefs = new { data.Theme, data.SleepSeconds, data.LowMemory, data.AwakeLimit, data.Eco, data.BlockImages, data.BlockFonts, data.BlockSensors, data.Animations, data.RestoreTabs, data.SearchEngine,
                 data.DisableAutofill, data.BlockPopups, data.BlockExternal, data.StrictTracking,
-                data.MuteSites, data.ConfirmClose, data.KeepPinsAwake, data.HomeNewTab, data.SearchNewTab },
+                data.MuteSites, data.ConfirmClose, data.KeepPinsAwake, data.HomeNewTab, data.SearchNewTab,
+                data.OpenAdjacent, data.ReturnPrevious, data.MuteBackground, data.LockPins, data.ExternalWindow },
             bookmarks = data.Bookmarks.Select(item => new { title = Shorten(item.Title, 180), url = item.Url }),
             google = new { browser = data.GoogleBrowser, chrome = siteBrowser.ChromeAvailable, edge = siteBrowser.EdgeAvailable },
             message
