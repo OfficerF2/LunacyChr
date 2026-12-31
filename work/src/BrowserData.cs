@@ -15,7 +15,7 @@ internal sealed class BrowserData
     public bool Eco { get; set; }
     public int SleepDelay() => Eco ? 45 : SleepSeconds;
     public int BackgroundLimit() => Eco ? 1 : AwakeLimit;
-    public static bool IsTheme(string name) => name is "kyoto" or "aurora" or "sea" or "shrine" or "cosmos";
+    public static bool IsTheme(string name) => name is "kyoto" or "aurora" or "sea" or "shrine" or "cosmos" or "winter";
     public bool BlockImages { get; set; }
     public bool BlockFonts { get; set; }
     public bool BlockSensors { get; set; } = true;

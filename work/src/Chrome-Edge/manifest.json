@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LunacyChr — новая вкладка",
-  "version": "2.0.0",
+  "version": "2.2.1",
   "description": "Аниме-обои, поиск и быстрый доступ к сайтам в профиле твоего браузера.",
   "chrome_url_overrides": { "newtab": "index.html" },
   "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" }

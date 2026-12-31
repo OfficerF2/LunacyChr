@@ -54,6 +54,14 @@
 .tablist .tab-item.drop-here {box-shadow:inset 0 0 0 2px var(--accent)}
 [data-pointer=star] {--c:url("star.svg") 12 12}
 [data-pointer=sakura] {--c:url("sakura.svg") 2 2}
+[data-pointer=flake] {--c:url("flake.svg") 2 2}
+[data-pointer=candy] {--c:url("candy.svg") 2 2}
+[data-pointer=pine] {--c:url("pine.svg") 2 2}
+[data-pointer=gift] {--c:url("gift.svg") 2 2}
+[data-pointer=snowman] {--c:url("snowman.svg") 2 2}
+[data-pointer=mitten] {--c:url("mitten.svg") 2 2}
+[data-pointer=kitty] {--c:url("kitty.svg") 2 2}
+[data-pointer=pixel] {--c:url("pixel.svg") 2 2}
 [data-pointer=comet] {--c:url("comet.svg") 2 2}
 :root[data-pointer]:not([data-pointer=auto]) :is(body,dialog,button:not(:disabled),button:not(:disabled) *,a,a *,label,input[type=checkbox],select) {cursor:var(--c),auto}
 [data-photo] .hero-art,[data-photo] .page .hero::before {background-image:var(--photo)}

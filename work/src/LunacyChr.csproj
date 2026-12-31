@@ -9,7 +9,7 @@
     <ApplicationIcon>LunacyChr.ico</ApplicationIcon>
     <AssemblyTitle>LunacyChr</AssemblyTitle>
     <Description>Персональный браузер для Windows</Description>
-    <Version>2.6.0</Version>
+    <Version>2.8.1</Version>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <DebugType>none</DebugType>
@@ -22,8 +22,9 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
     <Content Include="ui\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="ui\winter-fx.js" LogicalName="winter-fx.js" />
     <EmbeddedResource Include="ui\site-effects.js" LogicalName="site-effects.js" />
-    <EmbeddedResource Include="ui\star.svg;ui\sakura.svg;ui\comet.svg" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="ui\star.svg;ui\sakura.svg;ui\comet.svg;ui\flake.svg;ui\candy.svg;ui\pine.svg;ui\gift.svg;ui\snowman.svg;ui\mitten.svg;ui\kitty.svg;ui\pixel.svg" LogicalName="%(Filename)%(Extension)" />
     <Content Include="Chrome-Edge\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="GoogleLauncher" AfterTargets="Build">

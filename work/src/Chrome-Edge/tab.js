@@ -41,7 +41,7 @@ function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     return {
-      theme: ["kyoto","aurora","sea","shrine","cosmos"].includes(saved?.theme) ? saved.theme : defaults.theme,
+      theme: ["kyoto","aurora","sea","shrine","cosmos","winter"].includes(saved?.theme) ? saved.theme : defaults.theme,
       engine: Object.hasOwn(engines, saved?.engine) ? saved.engine : defaults.engine,
       motion: saved?.motion !== false
     };

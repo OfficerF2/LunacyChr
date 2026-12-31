@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="77" viewBox="0 0 512 77">
+ <defs>
+  <radialGradient id="glow"><stop stop-color="#fff5a9"/><stop offset=".25" stop-color="#ffb238" stop-opacity=".58"/><stop offset="1" stop-color="#ff8f17" stop-opacity="0"/></radialGradient>
+  <g id="bulb"><path stroke="#432e31" stroke-width="3" d="M0 0v5"/><circle cy="7" r="16" fill="url(#glow)"/><ellipse cy="7" rx="3" ry="4.3" fill="#fff5b9"/><circle cy="6" r="1.7" fill="white"/></g>
+  <g id="star"><path stroke="#ffcd75" d="M0 0v18"/><circle cy="21" r="21" fill="url(#glow)"/><path fill="#fff2b0" stroke="#ffd476" d="M0 11 2.8 18 10 18.5 4.5 23 6.4 30 0 26 -6.4 30 -4.5 23 -10 18.5 -2.8 18Z"/></g>
+ </defs>
+ <path fill="none" stroke="#463849" stroke-width="2.5" d="M0 -2Q109 68 236 -2Q370 58 512 -2"/>
+ <path fill="none" stroke="#f8c175" opacity=".8" d="M0 -2Q109 68 236 -2Q370 58 512 -2"/>
+ <use xlink:href="#bulb" transform="translate(21 17) rotate(19)"/>
+ <use xlink:href="#bulb" x="52" y="27"/>
+ <use xlink:href="#bulb" x="82" y="33"/>
+ <use xlink:href="#star" x="111" y="35"/>
+ <use xlink:href="#bulb" x="140" y="32"/>
+ <use xlink:href="#bulb" x="170" y="26"/>
+ <use xlink:href="#bulb" transform="translate(200 15) rotate(-17)"/>
+ <use xlink:href="#bulb" x="258" y="7"/>
+ <use xlink:href="#bulb" transform="translate(290 17) rotate(15)"/>
+ <use xlink:href="#bulb" x="324" y="24"/>
+ <use xlink:href="#star" x="361" y="28"/>
+ <use xlink:href="#bulb" x="399" y="27"/>
+ <use xlink:href="#bulb" x="433" y="22"/>
+ <use xlink:href="#bulb" transform="translate(468 13) rotate(-15)"/>
+ <use xlink:href="#bulb" x="500" y="2"/>
+</svg>

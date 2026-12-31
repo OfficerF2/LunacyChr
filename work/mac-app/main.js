@@ -117,13 +117,15 @@ function sessionUI(){
     return new Response(fs.readFileSync(asset(file)),{headers:{"Content-Type":type,"X-Content-Type-Options":"nosniff"}});
   });
 }
+const winterFx=fs.readFileSync(asset("winter-fx.js"),"utf8");
 const effects=fs.readFileSync(asset("site-effects.js"),"utf8");
 let fx=null;
-function applyEffects(t){
+function applyEffects(t,visible=t?.view===t?.owner?.display){
   const wc=t?.view?.webContents;
-  if(!fx||t.home||t.error||!wc||wc.isDestroyed()||!allowed(wc.getURL())||parse(wc.getURL()).hostname==="accounts.google.com")return;
-  const icon=["comet","star","sakura"].includes(fx.pointer)?fs.readFileSync(asset(fx.pointer+".svg"),"base64"):"";
-  wc.executeJavaScriptInIsolatedWorld(1002,[{code:`(${effects})(${JSON.stringify(fx)},${JSON.stringify(icon)})`}]).catch(()=>{});
+  if(!fx||!wc||wc.isDestroyed()||!allowed(wc.getURL())||parse(wc.getURL()).hostname==="accounts.google.com")return;
+  const settings={...fx,snow:visible&&fx.snow&&prefs.Animations&&!prefs.Eco};
+  const icon=["comet","star","sakura","flake","candy","pine","gift","snowman","mitten","kitty","pixel"].includes(fx.pointer)?fs.readFileSync(asset(fx.pointer+".svg"),"base64"):"";
+  wc.executeJavaScriptInIsolatedWorld(1002,[{code:`(${effects})(${JSON.stringify(settings)},${JSON.stringify(icon)},${winterFx})`}]).catch(()=>{});
 }
 function isReady(){return !busy&&(!vpnRequired||processVPN?.alive())}
 function dispose(t){
@@ -355,6 +357,7 @@ class Browser{
   hideSite(){
     if(this.player)this.collapse(true);
     if(this.display&&!this.win.isDestroyed()){
+      if(fx?.snow)applyEffects(owners.get(this.display.webContents.id),false);
       if(this.display instanceof BrowserView)this.win.removeBrowserView(this.display);
       else this.win.contentView.removeChildView(this.display);
     }
@@ -370,6 +373,7 @@ class Browser{
         if(show instanceof BrowserView)this.win.addBrowserView(show);
         else this.win.contentView.addChildView(show);
         this.display=show;this.fit();show.webContents.focus();
+        applyEffects(t);
       }
     }
     const wc=t.view?.webContents,nav=wc?.navigationHistory,u=parse(t.url);
@@ -392,7 +396,7 @@ class Browser{
     if(a==="ready"){this.ready=true;this.render();if(diskIssue)this.toast(diskIssue);return}
     if(a==="layout"){if(Number.isFinite(v)){this.height=Math.max(65,Math.min(450,Math.round(v)));this.fit()}return}
     if(a==="siteEffects"){
-      fx={pointer:c.pointer,trail:c.trail,click:c.click,quality:c.quality,color:c.color};
+      fx={snow:c.snow===true,snowfall:c.snowfall,snowSpeed:c.snowSpeed,pointer:c.pointer,trail:c.trail,click:c.click,quality:c.quality,color:c.color};
       for(const w of windows)applyEffects(w.active);return;
     }
     if(!t)return;
@@ -459,7 +463,7 @@ class Browser{
       }
       case "keepHistory":recording=!!v;if(!recording)recent=[];break;
       case "strict":strict=!!v;break;
-      case "theme":if(["kyoto","aurora","cosmos","shrine","sea"].includes(v))prefs.Theme=v;break;
+      case "theme":if(["kyoto","aurora","cosmos","shrine","sea","winter"].includes(v))prefs.Theme=v;break;
       case "search":if(Object.hasOwn(engines,v))prefs.SearchEngine=v;break;
       case "performance":
         if(!["sleep","memory","full"].includes(v))return;

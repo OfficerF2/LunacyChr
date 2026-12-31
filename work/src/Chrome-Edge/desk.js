@@ -32,7 +32,9 @@ window.createDashboard = function createDashboard({widgets,native,read,store,upd
     if(!prefs.daily)dayKey=null;
     if(prefs.daily&&day!==dayKey){
       dayKey=day;
-      const theme=themes[day%themes.length];
+      const festive=now.getMonth()===11||(now.getMonth()===0&&now.getDate()<=7);
+      const pool=festive?[...themes,"winter"]:themes;
+      const theme=pool[day%pool.length];
       if(native)send("theme",theme);else save({theme});
     }
     if(prefs.daily||prefs.calendar)setDay.timeout=setTimeout(()=>{setDay();drawMonth()},new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)-now+500);

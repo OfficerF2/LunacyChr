@@ -31,6 +31,7 @@ internal sealed partial class BrowserWindow
         previousBorder = FormBorderStyle;
         previousBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         fullscreenTab = tab;
+        RefreshFullscreenEffects(tab);
         SuspendLayout();
         WindowState = FormWindowState.Normal;
         FormBorderStyle = FormBorderStyle.None;
@@ -60,6 +61,7 @@ internal sealed partial class BrowserWindow
         if (fullscreenTab == null) return;
         var tab = fullscreenTab;
         fullscreenTab = null;
+        RefreshFullscreenEffects(tab);
         fullscreenTimer.Stop();
         fullscreenHint.Visible = false;
         if (exitPlayer) ExitPlayer(tab.View?.CoreWebView2);

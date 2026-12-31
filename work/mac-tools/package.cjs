@@ -74,7 +74,7 @@ function pack(arch){
   const contents=readZip(path.join(tools,"electron-v45.8.2-darwin-"+arch+".zip"));
   const xr=readZip(path.join(tools,arm?"Xray-macos-arm64-v8a.zip":"Xray-macos-64.zip"));
   const root="LunacyChr.app/Contents/",res=root+"Resources/",out=new Map();
-  const version="2.2.2";
+  const version=JSON.parse(fs.readFileSync(path.join(src,"package.json"),"utf8")).version;
   for(let [name,e] of contents){
     if(name==="version"||name.endsWith("/default_app.asar")||name.endsWith("/electron.icns"))continue;
     name=name.replace(/^Electron\.app/,"LunacyChr.app").replaceAll("Electron Helper","LunacyChr Helper").replace(/\/MacOS\/Electron$/,"/MacOS/LunacyChr");
@@ -106,7 +106,7 @@ function pack(arch){
     out.set(res+"app/"+file,encode(bytes));
   }
   out.set("README.txt",encode(fs.readFileSync(path.join(tools,"mac-guide.txt"))));
-  const file=path.join(work,"..","outputs","LunacyChr-macOS-"+id+".zip");
+  const file=path.join(work,"..","outputs","LunacyChr-macOS-"+version+"-"+id+".zip");
   write(file,out);
   const check=readZip(file);
   assert.equal(out.size,check.size);
